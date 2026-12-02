@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pgt_document,pgt.document,model_pgt_document,base.group_user,1,1,1,1
+access_pgt_cn_invoice,pgt.cn.invoice,model_pgt_cn_invoice,base.group_user,1,1,1,1
+access_pgt_customs_receipt,pgt.customs.receipt,model_pgt_customs_receipt,base.group_user,1,1,1,1
+access_pgt_bank_import,pgt.bank.import,model_pgt_bank_import,base.group_user,1,1,1,1
+access_pgt_fx_rate_import,pgt.fx.rate.import,model_pgt_fx_rate_import,base.group_user,1,1,1,1
+access_pgt_customs_import,pgt.customs.import,model_pgt_customs_import,base.group_user,1,1,1,1

@@ -30,8 +30,48 @@ class PgtIqcOrder(models.Model):
     ], '状态', default='draft', required=True)
 
     line_ids = fields.One2many('pgt.iqc.line', 'order_id', '检验明细')
+    item_ids = fields.One2many('pgt.iqc.item', 'order_id', '检验项目')
     pass_rate = fields.Float('合格率 %', compute='_compute_pass_rate')
     note = fields.Text('备注')
+
+    def action_export_coa(self):
+        """导出 COA（出货检验报告）CSV，随货发客户。"""
+        import base64
+        import csv
+        import io
+
+        self.ensure_one()
+        if self.state != 'passed':
+            raise UserError('只有判定合格的质检单才能出 COA。')
+        buf = io.StringIO()
+        buf.write('\ufeff')
+        writer = csv.writer(buf)
+        writer.writerow(['质检单号', self.name])
+        writer.writerow(['供应商', self.partner_id.display_name])
+        writer.writerow(['送检日期', self.date])
+        writer.writerow([])
+        writer.writerow(['物料', 'DateCode', '送检数量', '抽检数量', '不良数量', '标签核验', 'DateCode 一致', '判定'])
+        for line in self.line_ids:
+            writer.writerow([
+                line.product_id.display_name, line.date_code or '', line.qty, line.checked_qty,
+                line.defect_qty, '通过' if line.label_verified else '未通过',
+                '一致' if line.date_code_consistent else '不一致', line.result,
+            ])
+        if self.item_ids:
+            writer.writerow([])
+            writer.writerow(['检验项目', '规格要求', '实测值', '判定'])
+            for item in self.item_ids:
+                writer.writerow([item.name, item.spec or '', item.actual or '', item.result])
+        attachment = self.env['ir.attachment'].create({
+            'name': 'COA-%s.csv' % self.name,
+            'datas': base64.b64encode(buf.getvalue().encode('utf-8')),
+            'mimetype': 'text/csv',
+        })
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/web/content/%s?download=true' % attachment.id,
+            'target': 'self',
+        }
 
     @api.depends('line_ids.result', 'line_ids.checked_qty', 'line_ids.defect_qty')
     def _compute_pass_rate(self):
@@ -86,9 +126,32 @@ class PgtIqcLine(models.Model):
         ('pass', '合格'),
         ('fail', '不合格'),
     ], '判定', default='pending', required=True)
+    disposition = fields.Selection([
+        ('return', '退货'),
+        ('replace', '换货'),
+        ('accept', '让步接收'),
+        ('scrap', '报废'),
+    ], '不良处置', help='仅判为不合格时需要填写处置方式')
     note = fields.Char('说明')
 
     @api.onchange('checked_qty', 'defect_qty')
     def _onchange_defect(self):
         if self.checked_qty and self.defect_qty > self.checked_qty:
             self.defect_qty = self.checked_qty
+
+
+class PgtIqcItem(models.Model):
+    """检验项目：AQL 抽检的具体检测项（可焊性、引脚共面度、电性能等）。"""
+
+    _name = 'pgt.iqc.item'
+    _description = '质检项目'
+
+    order_id = fields.Many2one('pgt.iqc.order', '质检单', required=True, ondelete='cascade')
+    name = fields.Char('检验项目', required=True)
+    spec = fields.Char('规格要求')
+    actual = fields.Char('实测值')
+    result = fields.Selection([
+        ('pass', '合格'),
+        ('fail', '不合格'),
+    ], '判定', default='pass', required=True)
+    note = fields.Char('说明')

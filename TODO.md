@@ -48,6 +48,33 @@
 | T09 | 菜单中文：283 条映射固化到 `deploy/i18n/zh_CN_menu_overrides.json`，`apply_menu_overrides.py` 可重放 | `load_menus` 191 节点全中文，仅留 `root` 内部节点与 A/B 路线字母 |
 | T10 | 外币口径修正：报关/收汇/进项发票/退税全部换算本位币后再比对，新增 `tests/test_currency.py` 4 例 | `pgt_trade` 19 例全过；USD 单 1000 报关对 7200 收汇不再误判 mismatch |
 
+| T10 | 外币口径修正：报关/收汇/进项发票/退税统一折算本位币 | 1000 USD 对 7200 CNY 恒判 mismatch | pgt_trade 19 例全过 | 已完成 |
+| T11 | 单据影像档案 `pgt.document`（附件绑定 + 到期提醒） | 单据附件 0，报关/提单/合同无处挂 | 上传附件能在档案里按单据检索到 | 已完成 |
+| T12 | 银行流水 CSV 导入 + 去重 | 银行流水单 0，对账纯手工 | 重复导入不产生重复流水 | 已完成 |
+| T13 | 汇率中间价导入（100 外币折人民币口径） | 汇率靠手维护，口径易错 | 中间价 876 落库为 rate 1/8.76 | 已完成 |
+| T14 | 数电票开票池 + 20 位号码校验 + CSV 导出 | 无任何开票登记 | 号码非法被拒、待开票可导出 | 已完成 |
+| T15 | 单一窗口回执导入与状态回写 | 无回执表 | CSV 回执生成记录并挂到报关单 | 已完成 |
+| T16 | 报关单审批（提交 → 财务复核 → 才可退税/结算） | 无审批，任何人都能出退税台账 | 未复核调用被 UserError 拦住 | 已完成 |
+| T17 | 安装 hr_holidays / project / maintenance | 请假、项目核算、设备维护缺位 | 三模块 installed | 已完成 |
+| T18 | 启用支付渠道（银行转账） | payment_provider 0 启用 | 门户发票可走转账 | 已完成 |
+| T19 | 角色账号 + 复核组 | 仅 2 个内部账号 | finance/trade/warehouse 三账号可登录 | 已完成 |
+| T20 | 自研固定资产（卡片 + 直线法月折旧 + 凭证） | account_asset 属企业版，源码不在 | 折旧按幂等生成且过账 | 已完成 |
+| T21 | IQC 扩展：检验项目 / 不良处置 / COA 导出 | 只有整行判定，无检测项与处置 | 合格单可导出 COA CSV | 已完成 |
+| T22 | HTTPS 终止（自签 + LaunchAgent） | 只有 http://8069 | https://127.0.0.1:8443 返回 303 | 已完成 |
+| T23 | 备份恢复演练脚本 | 只验证了「能备份」 | 恢复后逐表条数一致 | 已完成 |
+| T24 | 上线自检脚本 | 无上线前检查清单 | 一条命令给出 BLOCKER/WARN | 已完成 |
+| T25 | 数据量压力抽样 | 单量 1–9，无性能结论 | 1000 单灌入 0.4s，80 行列表 <1ms | 已完成 |
+
+## 外部依赖（需对方开通，不算系统缺口）
+
+| 项 | 现状 | 开通后动作 |
+| --- | --- | --- |
+| 真实 SMTP 凭据 | 仍指向本地收件槽，`production-check.py` 报 1 个 BLOCKER | 跑 `deploy/smtp_setup.py` 并填环境变量 |
+| 银企直连 | 已支持 CSV 导入；直连需银行开通 | 换成银行 API 轮询写 `account.bank.statement.line` |
+| 税局数电票 API | 已支持开票池导出；开具需税局/服务商接口 | 接服务商后把返回号码回写 `pgt.cn.invoice` |
+| 单一窗口申报 API | 已支持回执导入；申报仍在单一窗口端 | 开通后改为 API 拉取回执 |
+| 正式 TLS 证书 | 自签证书仅供内网/开发 | 换 nginx/caddy + 正式证书 + HSTS |
+
 ## 运维对象
 
 | 项 | 值 |
@@ -55,5 +82,8 @@
 | Odoo 服务 | `launchctl kickstart -k gui/$(id -u)/local.odoo` |
 | 邮件收件槽 | `local.odoo-smtp`（127.0.0.1:1025），邮件落 `odoo-data/mailbox/` |
 | 每日备份 | `local.odoo-backup`（02:30），产物在 `odoo-backups/` |
+| HTTPS 入口 | https://127.0.0.1:8443（自签，`local.odoo-https`） |
+| 上线自检 | `odoo-venv/bin/python deploy/production-check.py` |
+| 恢复演练 | `deploy/restore-drill.sh` |
 | 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |
 | 开发管理员 | `pgt`（密码已重置为本轮开发口令，生产环境需再改） |

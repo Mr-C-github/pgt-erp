@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pgt_ext_root" name="单证与本地化" parent="pgt_trade.menu_pgt_trade_root" sequence="40"/>
+
+    <menuitem id="menu_pgt_document" name="单据档案" parent="menu_pgt_ext_root"
+              action="action_pgt_document" sequence="10"/>
+
+    <menuitem id="menu_pgt_cn_invoice" name="数电票开票池" parent="menu_pgt_ext_root"
+              action="action_pgt_cn_invoice" sequence="20"/>
+
+    <menuitem id="menu_pgt_customs_receipt" name="单一窗口回执" parent="menu_pgt_ext_root"
+              action="action_pgt_customs_receipt" sequence="30"/>
+    <menuitem id="menu_pgt_customs_import" name="导入回执" parent="menu_pgt_ext_root"
+              action="action_pgt_customs_import" sequence="40"/>
+
+    <menuitem id="menu_pgt_bank_import" name="导入银行流水" parent="menu_pgt_ext_root"
+              action="action_pgt_bank_import" sequence="50"/>
+    <menuitem id="menu_pgt_fx_rate_import" name="导入汇率中间价" parent="menu_pgt_ext_root"
+              action="action_pgt_fx_rate_import" sequence="60"/>
+</odoo>

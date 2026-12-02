@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_cn_invoice_list" model="ir.ui.view">
+        <field name="name">pgt.cn.invoice.list</field>
+        <field name="model">pgt.cn.invoice</field>
+        <field name="arch" type="xml">
+            <list string="数电票开票池" decoration-muted="state == 'void'" decoration-success="state == 'issued'">
+                <header>
+                    <button name="action_export_pool" type="object" string="导出待开票池 CSV" class="btn-primary"/>
+                </header>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="invoice_type"/>
+                <field name="move_id" optional="show"/>
+                <field name="amount" sum="不含税合计"/>
+                <field name="tax_amount" sum="税额合计"/>
+                <field name="total_amount" sum="价税合计"/>
+                <field name="invoice_no"/>
+                <field name="issue_date"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_cn_invoice_form" model="ir.ui.view">
+        <field name="name">pgt.cn.invoice.form</field>
+        <field name="model">pgt.cn.invoice</field>
+        <field name="arch" type="xml">
+            <form string="数电票">
+                <header>
+                    <button name="action_issue" type="object" string="标记已开票" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_void" type="object" string="作废" invisible="state == 'void'"/>
+                    <button name="action_reset" type="object" string="退回待开票" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued,void"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="invoice_type"/>
+                            <field name="move_id"/>
+                            <field name="tax_rate"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="tax_amount"/>
+                            <field name="total_amount"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="invoice_no" placeholder="20 位数电票号码"/>
+                            <field name="issue_date"/>
+                        </group>
+                    </group>
+                    <group string="备注">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pgt_cn_invoice_search" model="ir.ui.view">
+        <field name="name">pgt.cn.invoice.search</field>
+        <field name="model">pgt.cn.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="invoice_no"/>
+                <filter name="to_issue" string="待开票" domain="[('state','=','draft')]"/>
+                <filter name="issued" string="已开票" domain="[('state','=','issued')]"/>
+                <group>
+                    <filter name="by_state" string="状态" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pgt_cn_invoice" model="ir.actions.act_window">
+        <field name="name">数电票开票池</field>
+        <field name="res_model">pgt.cn.invoice</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pgt_cn_invoice_search"/>
+        <field name="context">{'search_default_to_issue': 1}</field>
+    </record>
+
+    <record id="action_pgt_cn_invoice_new" model="ir.actions.act_window">
+        <field name="name">登记开票任务</field>
+        <field name="res_model">pgt.cn.invoice</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

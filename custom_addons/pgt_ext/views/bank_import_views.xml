@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_bank_import_form" model="ir.ui.view">
+        <field name="name">pgt.bank.import.form</field>
+        <field name="model">pgt.bank.import</field>
+        <field name="arch" type="xml">
+            <form string="导入银行流水">
+                <group>
+                    <group>
+                        <field name="journal_id"/>
+                        <field name="delimiter"/>
+                    </group>
+                    <group>
+                        <field name="skip_duplicates"/>
+                    </group>
+                </group>
+                <group string="CSV 文件">
+                    <field name="filename" invisible="1"/>
+                    <field name="attachment" filename="filename" widget="binary"/>
+                </group>
+                <div class="text-muted">
+                    列名支持：date / 交易日期、label / 摘要、amount / 金额、partner / 对方户名、ref / 流水号。
+                    金额为负表示付款。
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="导入" class="btn-primary"/>
+                    <button special="cancel" string="取消"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_bank_import" model="ir.actions.act_window">
+        <field name="name">导入银行流水</field>
+        <field name="res_model">pgt.bank.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

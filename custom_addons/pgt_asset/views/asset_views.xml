@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_asset_list" model="ir.ui.view">
+        <field name="name">pgt.asset.list</field>
+        <field name="model">pgt.asset</field>
+        <field name="arch" type="xml">
+            <list string="固定资产" decoration-muted="state == 'closed'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="acquisition_date"/>
+                <field name="cost" sum="原值合计"/>
+                <field name="accumulated" sum="累计折旧"/>
+                <field name="book_value" sum="账面净值"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_asset_form" model="ir.ui.view">
+        <field name="name">pgt.asset.form</field>
+        <field name="model">pgt.asset</field>
+        <field name="arch" type="xml">
+            <form string="固定资产">
+                <header>
+                    <button name="action_activate" type="object" string="开始计提" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_run_depreciation" type="object" string="计提至本月"
+                            invisible="state != 'running'"/>
+                    <button name="action_close" type="object" string="处置关闭" invisible="state != 'running'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="category"/>
+                            <field name="partner_id"/>
+                            <field name="acquisition_date"/>
+                        </group>
+                        <group>
+                            <field name="cost"/>
+                            <field name="salvage_rate"/>
+                            <field name="useful_years"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                    </group>
+                    <group string="折旧参数">
+                        <group>
+                            <field name="monthly_depreciation"/>
+                            <field name="accumulated"/>
+                            <field name="book_value"/>
+                        </group>
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="expense_account_id"/>
+                            <field name="accumulated_account_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="折旧明细" name="lines">
+                            <field name="depreciation_line_ids" readonly="1">
+                                <list>
+                                    <field name="period"/>
+                                    <field name="amount" sum="合计"/>
+                                    <field name="move_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_asset" model="ir.actions.act_window">
+        <field name="name">固定资产</field>
+        <field name="res_model">pgt.asset</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_pgt_asset" name="固定资产" parent="pgt_trade.menu_pgt_trade_root"
+              action="action_pgt_asset" sequence="50"/>
+</odoo>

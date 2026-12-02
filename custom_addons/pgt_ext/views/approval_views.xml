@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_export_declaration_form_approval" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.form.approval</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="inherit_id" ref="pgt_trade.view_pgt_export_declaration_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='match_state']" position="before">
+                <button name="action_submit" type="object" string="提交复核" class="btn-primary"
+                        invisible="approval_state != 'draft'"/>
+                <button name="action_approve" type="object" string="复核通过" class="btn-primary"
+                        groups="pgt_ext.group_approver" invisible="approval_state != 'submitted'"/>
+                <button name="action_reject" type="object" string="退回" groups="pgt_ext.group_approver"
+                        invisible="approval_state != 'submitted'"/>
+                <button name="action_reset_approval" type="object" string="撤销复核"
+                        groups="pgt_ext.group_approver" invisible="approval_state == 'draft'"/>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="after">
+                <group string="财务复核">
+                    <group>
+                        <field name="approval_state" widget="badge"/>
+                        <field name="submitted_by"/>
+                        <field name="submitted_date"/>
+                    </group>
+                    <group>
+                        <field name="approved_by"/>
+                        <field name="approved_date"/>
+                    </group>
+                </group>
+                <group string="审批意见" invisible="not approval_note">
+                    <field name="approval_note" nolabel="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pgt_export_declaration_list_approval" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.list.approval</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="inherit_id" ref="pgt_trade.view_pgt_export_declaration_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='match_state']" position="after">
+                <field name="approval_state" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

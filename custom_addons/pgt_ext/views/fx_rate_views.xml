@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_fx_rate_import_form" model="ir.ui.view">
+        <field name="name">pgt.fx.rate.import.form</field>
+        <field name="model">pgt.fx.rate.import</field>
+        <field name="arch" type="xml">
+            <form string="导入汇率中间价">
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="overwrite"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="attachment" filename="filename" widget="binary"/>
+                </group>
+                <div class="text-muted">
+                    CSV 三列：date / currency / central_rate。central_rate 填「100 外币折人民币」的中间价
+                    （例如 USD 876.00），系统自动换算成 Odoo 的汇率口径。
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="导入" class="btn-primary"/>
+                    <button special="cancel" string="取消"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_fx_rate_import" model="ir.actions.act_window">
+        <field name="name">导入汇率中间价</field>
+        <field name="res_model">pgt.fx.rate.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

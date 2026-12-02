@@ -27,6 +27,7 @@
                             invisible="state not in ('draft','inspecting')"/>
                     <button name="action_fail" type="object" string="判定不合格" invisible="state not in ('draft','inspecting')"/>
                     <button name="action_return" type="object" string="退货" invisible="state != 'failed'"/>
+                    <button name="action_export_coa" type="object" string="导出 COA" invisible="state != 'passed'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,inspecting,passed,failed"/>
                 </header>
                 <sheet>
@@ -58,11 +59,26 @@
                                     <field name="date_code_consistent"/>
                                     <field name="appearance_ok"/>
                                     <field name="result"/>
+                                    <field name="disposition"/>
                                     <field name="note"/>
                                 </list>
                             </field>
                             <div class="text-muted mt-2">
                                 合格判定要求每一行都判为「合格」；原厂标签核验与 DateCode 一致性是防翻新件的关键项。
+                            </div>
+                        </page>
+                        <page string="检验项目" name="items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="spec"/>
+                                    <field name="actual"/>
+                                    <field name="result"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                可焊性、引脚共面度、电性能等具体检测项填在这里；判定合格后可导出 COA 随货发客户。
                             </div>
                         </page>
                         <page string="备注" name="note">

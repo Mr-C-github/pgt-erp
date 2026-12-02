@@ -59,6 +59,7 @@
 | T50 | 日志轮转 + 存活自检 + 告警 | 日志无限增长，服务挂了无人知 | copytruncate 14 天；healthcheck 6 项，实测能抓出本地三项不合规 | 已完成 |
 | T51 | 角色权限验收脚本 | 只验过 admin/finance，其余角色未逐条试 | 26 条断言全通过，跑一次就暴露 4 个真问题（见下） | 已完成 |
 | T52 | 修 T51 暴露的 4 个问题 | 管理员无法应急复核 / 合并菜单全员可见 / pgt 带系统设置权 / 验收判据用错 API | 管理员可应急复核；合并抵消仅会计管理员；pgt 收回 group_system | 已完成 |
+| T66 | 卸载通行密钥登录（auth_passkey / auth_passkey_portal） | 登录页「使用密码」按钮实为通行密钥，0 条已注册密钥，点了无反应；上游中文把 Use a Passkey 译成「使用密码」 | 两模块卸载，`deploy/uninstall_passkey.py` 幂等可重跑；实测 `-u base` 不会装回；zh_CN.po 文案一并修正（若将来重装） | 已完成 |
 | T63 | 最小账号集实测 `deploy/min_accounts_test.py` | 无法回答「最少几个账号才不出现自录自审」 | 实测出 6 账号全都能建报关单、finance 可自录自审、pgt 独占合并 | 已完成 |
 | T64 | 新增「报关经办 / 贸易负责人」组并收紧 ACL | 所有自研表都是 base.group_user 1111，方法守卫挡按钮不挡 RPC | 读全开、写仅经办组；复核员可写不可建；管理员保留应急行 | 已完成 |
 | T65 | 恢复 pgt 审计日志读取（T52 副作用） | 收回 group_system 时连带丢了对 audit.log 的读权 | 补 account.group_account_manager 读权 | 已完成 |

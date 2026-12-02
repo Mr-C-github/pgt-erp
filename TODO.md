@@ -54,6 +54,7 @@
 | T44 | 补四张表的主体隔离（影像/数电票/回执/对开单） | 多主体下互相看得见对方的档案与票据 | 4 条记录规则，香港主体读不到境内数据 | 已完成 |
 | T45 | 审计字段名写错的静默失效 | `_audit_fields` 里有不存在的 `state`，留痕少记且不报错 | 启动时告警 + 用例断言字段都存在 | 已完成 |
 | T46 | 恢复演练假失败 | 拿旧备份与实时库比条数，备份后录单必报 FAIL | 现场 dump 精确比对 + 定时产物可读性两段验证，实测 PASS | 已完成 |
+| T47 | 内部购销补实物闭环：货物明细 + 两段调拨 | 只出票不动库存，票货脱节 | WH 150→100 / HK 0→50，两段调拨均 done，批次按公司同名映射 | 已完成 |
 
 ## 外部依赖（需对方开通，不算系统缺口）
 
@@ -83,6 +84,6 @@
 | 恢复演练 | `deploy/restore-drill.sh`（A 段现场 dump 精确比对 / B 段定时产物可读） |
 | 闭环审计 | `odoo-venv/bin/python odoo-bin shell ... < deploy/audit-closure.py` |
 | 门户冒烟 | `deploy/portal-smoke.sh` |
-| 多主体初始化 | `deploy/setup_multicompany.py` → `setup_hk_chart.py` → `setup_hk_rates.py` |
+| 多主体初始化 | `deploy/setup_multicompany.py` → `setup_hk_chart.py` → `setup_hk_rates.py` → `setup_shared_catalog.py` |
 | 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |
 | 开发管理员 | `pgt`（密码已重置为本轮开发口令，生产环境需再改） |

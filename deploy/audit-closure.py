@@ -61,6 +61,7 @@ COMPANY_EXEMPT = {
     "pgt.iqc.line": "检验明细行，跟随检验单",
     "pgt.iqc.item": "检验项目行，跟随检验单",
     "pgt.asset.depreciation": "折旧行，跟随资产卡片",
+    "pgt.intercompany.deal.line": "对开单货物明细，跟随对开单",
 }
 no_company = []
 for model in models:

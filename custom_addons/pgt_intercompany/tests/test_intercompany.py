@@ -105,6 +105,54 @@ class TestIntercompanyDeal(TransactionCase):
         run.action_compute()
         return run
 
+    def _stocked_product(self, qty=100.0):
+        product = self.env["product.product"].create({
+            "name": "调拨测试料号", "type": "consu", "is_storable": True, "tracking": "none",
+        })
+        from_wh = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.seller.id)], limit=1)
+        self.env["stock.quant"]._update_available_quantity(
+            product, from_wh.lot_stock_id, qty)
+        return product, from_wh
+
+    def test_picking_moves_stock_between_companies(self):
+        """票和货必须一起动：过账后 WH 减少、离岸仓增加。"""
+        product, from_wh = self._stocked_product(100.0)
+        to_wh = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.buyer.id)], limit=1)
+        deal = self._deal(amount=1000.0, qty=40.0, unit_cost=20.0,
+                          from_warehouse_id=from_wh.id, to_warehouse_id=to_wh.id,
+                          line_ids=[(0, 0, {"product_id": product.id, "qty": 40.0,
+                                            "price_unit": 25.0})])
+        deal.action_post()
+        self.assertTrue(deal.picking_id and deal.picking_in_id, "应生成两段调拨")
+        self.assertEqual(deal.picking_state, "done")
+        self.assertEqual(deal.picking_in_state, "done")
+        self.assertAlmostEqual(product.with_context(
+            location=from_wh.lot_stock_id.id).qty_available, 60.0, places=2)
+        self.assertAlmostEqual(product.with_company(self.buyer).with_context(
+            location=to_wh.lot_stock_id.id).qty_available, 40.0, places=2)
+
+    def test_picking_waits_when_stock_short(self):
+        """库存不够时不硬发：留待处理调拨并写明原因，不能把库存发成负数。"""
+        product, from_wh = self._stocked_product(10.0)
+        to_wh = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.buyer.id)], limit=1)
+        deal = self._deal(amount=500.0, qty=50.0, unit_cost=10.0,
+                          from_warehouse_id=from_wh.id, to_warehouse_id=to_wh.id,
+                          line_ids=[(0, 0, {"product_id": product.id, "qty": 50.0,
+                                            "price_unit": 10.0})])
+        deal.action_post()
+        self.assertNotEqual(deal.picking_state, "done", "库存不足不得发完")
+        self.assertTrue(deal.stock_note, "必须写明为什么没发出去")
+        self.assertAlmostEqual(product.with_context(
+            location=from_wh.lot_stock_id.id).qty_available, 10.0, places=2)
+
+    def test_no_picking_without_lines(self):
+        deal = self._deal(amount=200.0)
+        deal.action_post()
+        self.assertFalse(deal.picking_id, "只出票的对开单不该凭空生成调拨")
+
     def test_unrealized_profit_only_on_remaining_stock(self):
         """未实现利润按「期末还在库的比例」算，不能全额剔也不能不剔。"""
         deal = self._deal(amount=1000.0, qty=100.0, unit_cost=8.0, remain_qty=40.0)

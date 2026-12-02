@@ -36,6 +36,10 @@
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_view_moves" type="object" string="查看发票"
                             invisible="state == 'draft'"/>
+                    <button name="action_view_picking" type="object" string="查看调拨单"
+                            invisible="not (picking_id or picking_in_id)"/>
+                    <button name="action_retry_picking" type="object" string="重试调拨"
+                            invisible="not line_ids or (picking_id and picking_in_id and picking_state == 'done' and picking_in_state == 'done')"/>
                     <button name="action_cancel" type="object" string="取消"
                             invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar"
@@ -65,6 +69,15 @@
                             <field name="margin_percent"/>
                         </group>
                     </group>
+                    <group string="仓库与调拨">
+                        <field name="from_warehouse_id"/>
+                        <field name="to_warehouse_id"/>
+                        <field name="picking_id"/>
+                        <field name="picking_state"/>
+                        <field name="picking_in_id"/>
+                        <field name="picking_in_state"/>
+                        <field name="stock_note" invisible="not stock_note"/>
+                    </group>
                     <group string="数量与未实现利润">
                         <field name="qty" readonly="state == 'cancel'"/>
                         <field name="unit_cost" readonly="state == 'cancel'"/>
@@ -77,6 +90,20 @@
                         <field name="transfer_price_note" readonly="state != 'draft'"
                                placeholder="例：按上月同类芯片成交价下浮 2%，作为内部结算价"/>
                     </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="product_uom_id" readonly="1"/>
+                            <field name="qty"/>
+                            <field name="lot_id" optional="show"/>
+                            <field name="price_unit"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="subtotal" sum="明细合计"/>
+                        </list>
+                    </field>
+                    <div class="text-muted" colspan="2">
+                        填了货物明细，过账时会按发货仓/收货仓生成内部调拨单；留空则只出票不动库存。
+                    </div>
                     <group string="关联发票">
                         <field name="seller_move_id"/>
                         <field name="purchase_move_id"/>

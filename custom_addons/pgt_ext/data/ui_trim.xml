@@ -18,4 +18,33 @@
     <delete model="ir.ui.menu"
             search="[('name', 'in', ['Link Tracker', '链接追踪器', 'UTMs', '营销参数'])]"/>
 
+    <!--
+        2026-12-02 追加：上一轮按名字删，漏掉了三个一级菜单，它们的名字已被汉化，
+        英文名是 UTM Campaign / UTM Medium / UTM Source：
+            活动(utm.menu_utm_campaign_act)、中等(utm.menu_utm_medium)、来源(utm.menu_utm_source)
+        其中 "中等" 是 Medium 被机翻成尺码含义，既看不懂也用不上。
+        它们都没有子项、也没有任何账号能看见（只是残留在库里），
+        用 active=False 归档而不是删除：记录留着，以后想改回来自改 active 即可。
+    -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('utm.menu_utm_campaign_act'), ref('utm.menu_utm_medium'), ref('utm.menu_utm_source')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+
+    <!-- 「测试」是 base 自带的开发者菜单，业务上永远用不到 -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('base.menu_tests')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+
+    <!--
+        「应用」是模块安装器：非管理员点进去只能看到 130 个模块的名字，
+        既装不了也不该看到。menu_management 原本不设组，等于全公司可见。
+        只给 base.group_system（admin），业务账号不再看到这个入口。
+    -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('base.menu_management')]"/>
+        <value eval="{'group_ids': [(6, 0, [ref('base.group_system')])]}"/>
+    </function>
+
 </odoo>

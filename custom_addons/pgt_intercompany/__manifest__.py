@@ -17,6 +17,7 @@
     'depends': ['pgt_trade', 'account'],
     'data': [
         'security/ir.model.access.csv',
+        'security/multi_company.xml',
         'data/ir_sequence.xml',
         'views/intercompany_views.xml',
         'views/consolidation_views.xml',

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        多主体隔离补齐：这三张表此前没有 company_id，多主体下会互相看见。
+        company_id 为空的历史行放行，避免升级后老数据凭空消失。
+    -->
+    <record id="rule_pgt_document_company" model="ir.rule">
+        <field name="name">单据影像：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_document"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_cn_invoice_company" model="ir.rule">
+        <field name="name">数电票：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_cn_invoice"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_customs_receipt_company" model="ir.rule">
+        <field name="name">单一窗口回执：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_customs_receipt"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+</odoo>

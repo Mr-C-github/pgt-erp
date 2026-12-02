@@ -18,6 +18,9 @@ class PgtCnInvoice(models.Model):
     _inherit = ['mail.thread']
     _order = 'create_date desc, id desc'
 
+    company_id = fields.Many2one(
+        'res.company', '公司', required=True, index=True,
+        default=lambda self: self.env.company)
     name = fields.Char('流水号', default='/', copy=False, readonly=True)
     move_id = fields.Many2one('account.move', '客户发票', domain=[('move_type', '=', 'out_invoice')])
     partner_id = fields.Many2one('res.partner', '购方', required=True)

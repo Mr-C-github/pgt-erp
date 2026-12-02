@@ -9,12 +9,13 @@ from odoo import models
 
 class PgtExportDeclaration(models.Model):
     _inherit = ['pgt.export.declaration', 'pgt.audit.mixin']
-    _audit_fields = ['state', 'match_state', 'approval_state', 'route', 'currency_id']
+    _audit_fields = ['match_state', 'approval_state', 'route', 'currency_id',
+                     'declaration_amount', 'invoice_amount', 'receipt_amount']
 
 
 class PgtFxReceipt(models.Model):
     _inherit = ['pgt.fx.receipt', 'pgt.audit.mixin']
-    _audit_fields = ['state', 'amount', 'currency_id']
+    _audit_fields = ['amount', 'currency_id', 'exchange_rate']
 
 
 class PgtTaxRefund(models.Model):

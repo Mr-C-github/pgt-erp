@@ -50,6 +50,10 @@
 | T40 | 离岸主体科目表与按日交叉汇率 | 无科目无日记账；缺汇率时折算退化成 1:1 | HK 83 科目 / 7 日记账，两侧折 CNY 差 <0.1% | 已完成 |
 | T41 | 未实现利润剔除：期末在库部分不计入合并毛利 | 集团内部采购仍压库存，合并毛利偏高 | 在库 50% → 剔除 100 元，合并毛利同步减少；缺成本单单独计数 | 已完成 |
 | T42 | 上线自检覆盖门户/多主体/审计/库范围 | 自检只查四个老模块，新风险无检查项 | 15 项检查：4 类新风险均 PASS | 已完成 |
+| T43 | 闭环静态审计脚本 `deploy/audit-closure.py` | 无手段发现「按钮点不动 / 视图打不开 / 串账」 | 25 模型 38 按钮，断链 0 条 | 已完成 |
+| T44 | 补四张表的主体隔离（影像/数电票/回执/对开单） | 多主体下互相看得见对方的档案与票据 | 4 条记录规则，香港主体读不到境内数据 | 已完成 |
+| T45 | 审计字段名写错的静默失效 | `_audit_fields` 里有不存在的 `state`，留痕少记且不报错 | 启动时告警 + 用例断言字段都存在 | 已完成 |
+| T46 | 恢复演练假失败 | 拿旧备份与实时库比条数，备份后录单必报 FAIL | 现场 dump 精确比对 + 定时产物可读性两段验证，实测 PASS | 已完成 |
 
 ## 外部依赖（需对方开通，不算系统缺口）
 
@@ -76,7 +80,8 @@
 | 集成账号 | `api` / `Api@2026#Pgt`（JSON-RPC，测试用） |
 | 异地备份 | `~/Library/Mobile Documents/com~apple~CloudDocs/pgt-erp-backups` |
 | 上线自检 | `odoo-venv/bin/python deploy/production-check.py` |
-| 恢复演练 | `deploy/restore-drill.sh` |
+| 恢复演练 | `deploy/restore-drill.sh`（A 段现场 dump 精确比对 / B 段定时产物可读） |
+| 闭环审计 | `odoo-venv/bin/python odoo-bin shell ... < deploy/audit-closure.py` |
 | 门户冒烟 | `deploy/portal-smoke.sh` |
 | 多主体初始化 | `deploy/setup_multicompany.py` → `setup_hk_chart.py` → `setup_hk_rates.py` |
 | 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |

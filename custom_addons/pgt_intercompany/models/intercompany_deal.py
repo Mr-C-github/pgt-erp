@@ -15,6 +15,9 @@ class PgtIntercompanyDeal(models.Model):
     _order = 'date desc, id desc'
 
     name = fields.Char('单号', default='/', copy=False, required=True)
+    company_id = fields.Many2one(
+        'res.company', '记账主体', index=True, default=lambda self: self.env.company,
+        help='用哪家主体的视角看这张单；隔离规则按买卖双方取或，不影响两侧入账')
     deal_type = fields.Selection([
         ('export_to_hk', '境内出口 · 离岸采购'),
     ], '交易方向', default='export_to_hk', required=True,

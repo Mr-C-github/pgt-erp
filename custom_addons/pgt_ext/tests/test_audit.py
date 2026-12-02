@@ -66,3 +66,14 @@ class TestAuditTrail(TransactionCase):
     def test_log_is_read_only(self):
         log = self.Log.create({"model_name": "x", "res_id": 1, "action": "create"})
         self.assertFalse(log.user_id, "创建入口不该被界面用到：审计行由 log() 生成")
+
+    def test_audit_field_names_all_exist(self):
+        """字段名写错会让留痕静默失效，这里守住。"""
+        targets = [
+            "pgt.export.declaration", "pgt.fx.receipt", "pgt.tax.refund",
+            "pgt.agent.statement", "pgt.asset",
+        ]
+        for model_name in targets:
+            Model = self.env[model_name]
+            missing = [f for f in Model._audit_fields if f not in Model._fields]
+            self.assertFalse(missing, "%s 留痕字段不存在：%s" % (model_name, missing))

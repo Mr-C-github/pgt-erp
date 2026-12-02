@@ -10,8 +10,11 @@
 """
 
 import json
+import logging
 
 from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 TRACKED_SKIP = {
     'create_date', 'create_uid', 'write_date', 'write_uid',
@@ -80,6 +83,16 @@ class PgtAuditMixin(models.AbstractModel):
 
     _audit_fields = []          # 空 = 记录所有非技术字段
     _audit_model_label = None   # 日志里展示的业务名，缺省用 _description
+
+    def _register_hook(self):
+        """启动时校验留痕字段名，写错一个名字不该静默变成「没记」"""
+        res = super()._register_hook()
+        missing = [name for name in self._audit_fields if name not in self._fields]
+        if missing:
+            _logger.warning(
+                "%s 的 _audit_fields 有不存在字段：%s（这些字段不会被留痕）",
+                self._name, ", ".join(missing))
+        return res
 
     def _audit_label(self):
         self.ensure_one()

@@ -18,6 +18,7 @@
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'security/multi_company.xml',
         'data/ir_sequence.xml',
         'views/document_views.xml',
         'views/bank_import_views.xml',

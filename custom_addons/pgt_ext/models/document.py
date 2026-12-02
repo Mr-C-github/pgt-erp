@@ -13,6 +13,9 @@ class PgtDocument(models.Model):
     _inherit = ['mail.thread']
     _order = 'date desc, id desc'
 
+    company_id = fields.Many2one(
+        'res.company', '公司', required=True, index=True,
+        default=lambda self: self.env.company)
     name = fields.Char('单据名称', required=True, tracking=True)
     doc_type = fields.Selection([
         ('declaration', '出口报关单'),

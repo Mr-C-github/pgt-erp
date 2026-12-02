@@ -9,6 +9,8 @@ class PgtCustomsReceipt(models.Model):
     _order = 'receipt_date desc, id desc'
 
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade', index=True)
+    company_id = fields.Many2one(
+        related='declaration_id.company_id', store=True, index=True, string='公司')
     receipt_no = fields.Char('回执编号', required=True, index=True)
     receipt_date = fields.Date('回执日期', default=fields.Date.context_today)
     status = fields.Selection([

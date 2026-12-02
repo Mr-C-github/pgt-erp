@@ -44,7 +44,7 @@ fi
 # 4) 猜 id 访问别人的单证必须被挡
 CODE=$(curl -s -o /tmp/other.html -w '%{http_code}' -b "$JAR" "$BASE/my/declarations/$OTHER_ID")
 if [ "${CODE}" = "200" ] && grep -q "报关明细" /tmp/other.html; then
-    echo "FAIL 越权读到他人单证（id=$OTHER_ID）"
+    echo "FAIL 越权读到他人单证（id=${OTHER_ID}）"
     FAIL=1
 else
     echo "OK   越权访问被挡（HTTP ${CODE}）"
@@ -66,6 +66,16 @@ if [ "${CODE}" = "200" ] && grep -q "报关明细" /tmp/forged.html; then
     FAIL=1
 else
     echo "OK   伪造 token 被挡（HTTP ${CODE}）"
+fi
+
+# 7) PDF 下载必须能出真文件（不是 0 字节，也不是 HTML 错误页）
+PDF_FILE=/tmp/portal_decl.pdf
+CODE=$(curl -s -o "$PDF_FILE" -w '%{http_code}' "$BASE/my/declarations/${OWN_ID}/pdf?access_token=${TOKEN}")
+if [ "${CODE}" = "200" ] && [ "$(head -c 4 "$PDF_FILE")" = "%PDF" ] && [ -s "$PDF_FILE" ]; then
+    echo "OK   PDF 下载可用（$(wc -c < "$PDF_FILE" | tr -d ' ') 字节）"
+else
+    echo "FAIL PDF 下载异常（HTTP ${CODE}）"
+    FAIL=1
 fi
 
 rm -f "$JAR"

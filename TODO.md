@@ -17,16 +17,16 @@
 
 | 编号 | 事项 | 证据 | 验收 | 状态 |
 | --- | --- | --- | --- | --- |
-| T05 | 安装 hr + hr_expense | 两模块未装，报关费运费差旅无报销单 | 能建员工与报销单 | 未开始 |
-| T06 | 安装 crm | crm 未装，商机与报价历史断档 | 商机转报价可用 | 未开始 |
-| T07 | 安装 mrp | mrp 未装，委外加工与封装测试无 BOM | 能建 BOM 与工单 | 未开始 |
+| T05 | 安装 hr + hr_expense | 两模块未装，报关费运费差旅无报销单 | 能建员工与报销单 | 已完成 |
+| T06 | 安装 crm | crm 未装，商机与报价历史断档 | 商机转报价可用 | 已完成 |
+| T07 | 安装 mrp | mrp 未装，委外加工与封装测试无 BOM | 能建 BOM 与工单 | 已完成 |
 
 ## P2
 
 | 编号 | 事项 | 证据 | 验收 | 状态 |
 | --- | --- | --- | --- | --- |
-| T08 | 定时备份脚本 | data_dir 无备份任务 | 每日 pg_dump 加附件归档 | 未开始 |
-| T09 | 清理界面英文残留 | Apps 与部分设置项仍为英文 | 主菜单无英文 | 未开始 |
+| T08 | 定时备份脚本 | data_dir 无备份任务 | 每日 pg_dump 加附件归档 | 已完成 |
+| T09 | 清理界面英文残留 | Apps 与部分设置项仍为英文 | 主菜单无英文 | 已完成 |
 
 ## 备注
 
@@ -41,3 +41,18 @@
 | T02 | `pgt_trade/tests/`（11 个用例：三单匹配 4、退税 3、综服 4）+ 修 `action_reconcile` 抛异常导致状态回滚的问题 | `--test-tags /pgt_trade` → 15 个用例 0 failed（含导入 4 个） |
 | T03 | 真实数据跑通 B 路线：报关单 `EXP/2026/0013` → 结算单 `AGT/2026/0004`（费 50、应结 9950）→ 实结 9910 → `已对账` | 库内 `pgt_agent_statement` 1 条 `reconciled`，差额 -40 在 1% 容差内 |
 | T04 | `pgt.declaration.import` 向导：CSV 按报关单号聚合、列名与数值强校验、B 路线必填综服；菜单「芯片贸易 › 出口报关 › 导入报关单」 | 4 个导入用例通过；菜单记录 314 已生成 |
+| T05 | 安装 `hr` + `hr_expense`；建「报关费」费用类目（`can_be_expensed`），跑通报销单 | 报销单 1200 元 → `action_submit` 后 `approved`，员工档案 1 条 |
+| T06 | 安装 `crm` + `sale_crm`；卸载会连外网 IAP 的 `crm_iap_mine` | 商机「HK 客户 MCU 询价」`action_sale_quotations_new()` → `sale.order` 表单 |
+| T07 | 安装 `mrp`；用现有两颗 MCU 建 BOM 与工单 | BOM 1 行（GD32×4）；工单 `WH/MO/00001` 确认后组件用量 40 |
+| T08 | `deploy/backup.sh`（pg_dump -Fc + filestore，保留 7 份）+ `local.odoo-backup`（每日 02:30） | 手工试跑生成 9.1M 备份目录 |
+| T09 | 菜单中文：283 条映射固化到 `deploy/i18n/zh_CN_menu_overrides.json`，`apply_menu_overrides.py` 可重放 | `load_menus` 191 节点全中文，仅留 `root` 内部节点与 A/B 路线字母 |
+
+## 运维对象
+
+| 项 | 值 |
+| --- | --- |
+| Odoo 服务 | `launchctl kickstart -k gui/$(id -u)/local.odoo` |
+| 邮件收件槽 | `local.odoo-smtp`（127.0.0.1:1025），邮件落 `odoo-data/mailbox/` |
+| 每日备份 | `local.odoo-backup`（02:30），产物在 `odoo-backups/` |
+| 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |
+| 开发管理员 | `pgt`（密码已重置为本轮开发口令，生产环境需再改） |

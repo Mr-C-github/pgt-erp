@@ -32,7 +32,24 @@ if [ ! -s "$target/db.dump" ]; then
 fi
 printf '%s 备份完成 %s（%s）\n' "$(date '+%F %T')" "$target" "$(du -sh "$target" | cut -f1)"
 
-# 4) 只保留最近 KEEP 份
+# 4) 异地副本：备份与数据库同盘时，磁盘故障会同时丢。
+#    iCloud 可用就同步到云端；不可用只告警，不影响本地备份成功。
+OFFSITE_DIR="${OFFSITE_DIR:-$HOME/Library/Mobile Documents/com~apple~CloudDocs/pgt-erp-backups}"
+if [ -d "$(dirname "$OFFSITE_DIR")" ]; then
+    mkdir -p "$OFFSITE_DIR"
+    if cp -R "$target" "$OFFSITE_DIR/" 2>/dev/null; then
+        printf '%s 异地副本已同步 %s\n' "$(date '+%F %T')" "$OFFSITE_DIR/$(basename "$target")"
+    else
+        printf '%s 警告：异地副本同步失败，本地备份仍有效\n' "$(date '+%F %T')" >&2
+    fi
+    ls -1dt "$OFFSITE_DIR"/*/ 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
+        rm -rf "$old"
+    done
+else
+    printf '%s 警告：未找到异地目录 %s，仅保留本地备份\n' "$(date '+%F %T')" "$OFFSITE_DIR" >&2
+fi
+
+# 5) 只保留最近 KEEP 份
 ls -1dt "$BACKUP_DIR"/*/ 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
     rm -rf "$old"
     printf '%s 清理旧备份 %s\n' "$(date '+%F %T')" "$old"

@@ -71,6 +71,11 @@
 | T29 | 权限负向验证：复核动作加 Python 层群组守卫 | 只靠视图 groups 隐藏按钮，RPC 可绕过 | 业务员调用复核/退税被 UserError 拦住 | 已完成 |
 | T30 | 五表实操贯通：档案 / 银行流水 / 数电票 / 回执 / 资产 | 五张表全 0 条，功能未经真实流程验证 | 各表有数据，资产计提 19 期并过账 | 已完成 |
 
+| T31 | 汇率补齐：USD/EUR/HKD/JPY 多期中间价（走导入向导） | 汇率仅 1 行，外币单无历史折算 | 10 行汇率，USD 0.1404 与中间价 711.52 对齐 | 已完成 |
+| T32 | 备份异地副本（iCloud），失败只告警不阻断 | 备份与数据库同盘，盘坏即双丢 | 本地 11M + 云端同名副本 | 已完成 |
+| T33 | 外部集成：JSON-RPC 实测 + 集成账号 | 无对外接口验证 | 接口可登录并读出报关单毛利 | 已完成 |
+| T34 | 存量数据重算迁移（19.0.1.0.1） | 利润口径变更后历史行留脏值（99.5% 假毛利） | 迁移脚本重算，单据不全归零 | 已完成 |
+
 ## 外部依赖（需对方开通，不算系统缺口）
 
 | 项 | 现状 | 开通后动作 |
@@ -91,6 +96,8 @@
 | HTTPS 入口 | https://127.0.0.1:8443（自签，`local.odoo-https`） |
 | 期初导入 | 芯片贸易 → 单证与本地化 → 期初数据导入 |
 | 单票利润 | 芯片贸易 → 出口报关 → 单票利润 |
+| 集成账号 | `api` / `Api@2026#Pgt`（JSON-RPC，测试用） |
+| 异地备份 | `~/Library/Mobile Documents/com~apple~CloudDocs/pgt-erp-backups` |
 | 上线自检 | `odoo-venv/bin/python deploy/production-check.py` |
 | 恢复演练 | `deploy/restore-drill.sh` |
 | 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |

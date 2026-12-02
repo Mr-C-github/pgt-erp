@@ -1,7 +1,7 @@
 {
     'name': '芯片贸易 · 退税与综服对账',
     'author': 'PengGeTou',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Accounting/Localizations',
     'summary': '报关单三单匹配 · A 自营退税计税 · B 综服代理对账',
     'description': """

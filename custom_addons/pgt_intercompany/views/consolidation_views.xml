@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_pgt_consolidation_run_form" model="ir.ui.view">
+        <field name="name">pgt.consolidation.run.form</field>
+        <field name="model">pgt.consolidation.run</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="重新测算"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="期间">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group string="范围">
+                            <field name="company_ids" widget="many2many_tags"/>
+                            <field name="currency_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="合并结果">
+                            <field name="group_revenue"/>
+                            <field name="group_cost"/>
+                            <field name="group_margin"/>
+                            <field name="group_margin_percent"/>
+                        </group>
+                        <group string="抵消与核对">
+                            <field name="internal_amount"/>
+                            <field name="ar_ap_gap"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list editable="bottom">
+                            <field name="company_id"/>
+                            <field name="revenue"/>
+                            <field name="cost"/>
+                            <field name="internal_revenue"/>
+                            <field name="internal_cost"/>
+                            <field name="margin"/>
+                            <field name="ar_internal"/>
+                            <field name="ap_internal"/>
+                        </list>
+                    </field>
+                    <div class="text-muted mt-2">
+                        内部往来差额理想为 0。不为 0 通常是一侧发票未过账，或两张票金额不一致。
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_consolidation_run" model="ir.actions.act_window">
+        <field name="name">合并抵消测算</field>
+        <field name="res_model">pgt.consolidation.run</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

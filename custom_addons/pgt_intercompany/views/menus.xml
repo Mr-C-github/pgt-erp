@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pgt_intercompany_root" name="集团合并" parent="pgt_trade.menu_pgt_trade_root"
+              sequence="80"/>
+    <menuitem id="menu_pgt_intercompany_deal" name="内部购销对开" parent="menu_pgt_intercompany_root"
+              action="action_pgt_intercompany_deal" sequence="10"/>
+    <menuitem id="menu_pgt_consolidation" name="合并抵消测算" parent="menu_pgt_intercompany_root"
+              action="action_pgt_consolidation_run" sequence="20"/>
+</odoo>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_pgt_intercompany_deal_tree" model="ir.ui.view">
+        <field name="name">pgt.intercompany.deal.tree</field>
+        <field name="model">pgt.intercompany.deal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="seller_company_id"/>
+                <field name="buyer_company_id"/>
+                <field name="trade_currency_id" optional="show"/>
+                <field name="amount" sum="内部结算合计"/>
+                <field name="seller_amount_company" optional="hide" sum="境内本位币合计"/>
+                <field name="buyer_amount_company" optional="hide" sum="离岸本位币合计"/>
+                <field name="margin_amount" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'posted'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_intercompany_deal_form" model="ir.ui.view">
+        <field name="name">pgt.intercompany.deal.form</field>
+        <field name="model">pgt.intercompany.deal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_moves" type="object" string="生成两侧发票"
+                            class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_post" type="object" string="一起过账"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_view_moves" type="object" string="查看发票"
+                            invisible="state == 'draft'"/>
+                    <button name="action_cancel" type="object" string="取消"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group string="交易双方">
+                            <field name="deal_type" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="seller_company_id" readonly="state != 'draft'"/>
+                            <field name="buyer_company_id" readonly="state != 'draft'"/>
+                            <field name="declaration_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="金额">
+                            <field name="trade_currency_id" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="seller_currency_id" invisible="1"/>
+                            <field name="seller_amount_company"/>
+                            <field name="buyer_currency_id" invisible="1"/>
+                            <field name="buyer_amount_company"/>
+                            <field name="resale_price" readonly="state != 'draft'"/>
+                            <field name="margin_amount"/>
+                            <field name="margin_percent"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="transfer_price_note" readonly="state != 'draft'"
+                               placeholder="例：按上月同类芯片成交价下浮 2%，作为内部结算价"/>
+                    </group>
+                    <group string="关联发票">
+                        <field name="seller_move_id"/>
+                        <field name="purchase_move_id"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pgt_intercompany_deal_search" model="ir.ui.view">
+        <field name="name">pgt.intercompany.deal.search</field>
+        <field name="model">pgt.intercompany.deal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="declaration_id"/>
+                <field name="seller_company_id"/>
+                <field name="buyer_company_id"/>
+                <filter name="filter_draft" string="草稿" domain="[('state','=','draft')]"/>
+                <filter name="filter_posted" string="已入账" domain="[('state','=','posted')]"/>
+                <filter name="filter_no_move" string="未生成发票"
+                        domain="[('seller_move_id','=',False)]"/>
+                <group>
+                    <filter name="group_seller" string="境内主体" context="{'group_by':'seller_company_id'}"/>
+                    <filter name="group_month" string="月份" context="{'group_by':'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pgt_intercompany_deal" model="ir.actions.act_window">
+        <field name="name">内部购销对开</field>
+        <field name="res_model">pgt.intercompany.deal</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pgt_intercompany_deal_search"/>
+        <field name="context">{'search_default_filter_posted': 0}</field>
+    </record>
+
+</odoo>

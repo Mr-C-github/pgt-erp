@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pgt_intercompany_deal,pgt.intercompany.deal,model_pgt_intercompany_deal,base.group_user,1,1,1,1
+access_pgt_consolidation_run,pgt.consolidation.run,model_pgt_consolidation_run,base.group_user,1,1,1,1
+access_pgt_consolidation_line,pgt.consolidation.line,model_pgt_consolidation_line,base.group_user,1,1,1,1

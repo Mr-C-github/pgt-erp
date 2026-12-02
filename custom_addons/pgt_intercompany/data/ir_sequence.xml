@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_pgt_intercompany_deal" model="ir.sequence">
+        <field name="name">内部对开单</field>
+        <field name="code">pgt.intercompany.deal</field>
+        <field name="prefix">IC</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

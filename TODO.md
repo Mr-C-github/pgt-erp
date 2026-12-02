@@ -46,6 +46,7 @@
 | T07 | 安装 `mrp`；用现有两颗 MCU 建 BOM 与工单 | BOM 1 行（GD32×4）；工单 `WH/MO/00001` 确认后组件用量 40 |
 | T08 | `deploy/backup.sh`（pg_dump -Fc + filestore，保留 7 份）+ `local.odoo-backup`（每日 02:30） | 手工试跑生成 9.1M 备份目录 |
 | T09 | 菜单中文：283 条映射固化到 `deploy/i18n/zh_CN_menu_overrides.json`，`apply_menu_overrides.py` 可重放 | `load_menus` 191 节点全中文，仅留 `root` 内部节点与 A/B 路线字母 |
+| T10 | 外币口径修正：报关/收汇/进项发票/退税全部换算本位币后再比对，新增 `tests/test_currency.py` 4 例 | `pgt_trade` 19 例全过；USD 单 1000 报关对 7200 收汇不再误判 mismatch |
 
 ## 运维对象
 

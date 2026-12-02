@@ -41,26 +41,39 @@ class PgtExportDeclaration(models.Model):
     invoice_amount = fields.Monetary('进项发票金额', compute='_compute_amounts', store=True, currency_field='currency_id')
     receipt_amount = fields.Monetary('收汇金额', compute='_compute_amounts', store=True, currency_field='currency_id')
 
+    # 匹配必须换算到本位币再比：外币报关单的报关额与收汇额不在同一币种，
+    # 直接相减恒判不匹配（2026-12-02 实测：1000 USD 对比 7200 CNY 即 mismatch）。
+    company_currency_id = fields.Many2one(related='company_id.currency_id')
+    declaration_amount_company = fields.Monetary('报关金额（本位币）', compute='_compute_amounts',
+                                                 store=True, currency_field='company_currency_id')
+    cost_amount_company = fields.Monetary('购进成本（本位币）', compute='_compute_amounts',
+                                          store=True, currency_field='company_currency_id')
+
     match_state = fields.Selection([
         ('missing', '单据不全'),
         ('mismatch', '金额不匹配'),
         ('matched', '三单匹配'),
     ], '三单状态', compute='_compute_match_state', store=True)
 
-    @api.depends('line_ids.subtotal', 'input_invoice_ids.amount', 'fx_receipt_ids.amount_company')
+    @api.depends('line_ids.subtotal', 'input_invoice_ids.amount', 'fx_receipt_ids.amount_company',
+                 'currency_id', 'date')
     def _compute_amounts(self):
-        # 三者单位不同：报关/收汇是出口额（应相等），进项发票是购进成本（本就不等）
+        # 匹配判据统一用本位币；展示字段仍保留报关币种原值，口径不能混。
         for rec in self:
             rec.declaration_amount = sum(rec.line_ids.mapped('subtotal'))
             rec.invoice_amount = sum(rec.input_invoice_ids.mapped('amount'))
             rec.receipt_amount = sum(rec.fx_receipt_ids.mapped('amount_company'))
+            rec.declaration_amount_company = rec.currency_id._convert(
+                rec.declaration_amount, rec.company_currency_id, rec.company_id, rec.date or fields.Date.context_today(rec))
+            rec.cost_amount_company = sum(
+                rec.input_invoice_ids.mapped('net_amount_company'))
 
-    @api.depends('declaration_amount', 'invoice_amount', 'receipt_amount', 'tolerance',
+    @api.depends('declaration_amount_company', 'invoice_amount', 'receipt_amount', 'tolerance',
                  'input_invoice_ids', 'fx_receipt_ids')
     def _compute_match_state(self):
         """三单匹配的两条独立判据（2026-12-02 修：原实现把三者当同一金额比，实际必错）。
 
-        1. 收汇金额 ↔ 报关金额：外汇是否全额收回，差额受容差约束。
+        1. 收汇金额 ↔ 报关金额：外汇是否全额收回，差额受容差约束。两者都在本位币口径。
         2. 进项发票金额：这是购进成本，与出口售价本就不等，
            只校验「有、且不高于报关金额」——成本高于售价说明台账录错了。
         """
@@ -68,17 +81,17 @@ class PgtExportDeclaration(models.Model):
             if not rec.line_ids or not rec.input_invoice_ids or not rec.fx_receipt_ids:
                 rec.match_state = 'missing'
                 continue
-            if not rec.declaration_amount:
+            declared = rec.declaration_amount_company
+            if not declared:
                 rec.match_state = 'mismatch'
                 continue
-            # 判据一：收汇 vs 报关
-            gap = abs(rec.declaration_amount - rec.receipt_amount)
-            if gap > rec.declaration_amount * rec.tolerance / 100.0:
+            # 判据一：收汇 vs 报关（同为申报日汇率折算后的本位币）
+            gap = abs(declared - rec.receipt_amount)
+            if gap > declared * rec.tolerance / 100.0:
                 rec.match_state = 'mismatch'
                 continue
             # 判据二：进项发票必须存在且不高于报关金额
-            cost = sum(i.amount - i.tax_amount for i in rec.input_invoice_ids)
-            if cost <= 0 or cost > rec.declaration_amount:
+            if rec.cost_amount_company <= 0 or rec.cost_amount_company > declared:
                 rec.match_state = 'mismatch'
                 continue
             rec.match_state = 'matched'
@@ -147,12 +160,32 @@ class PgtInputInvoice(models.Model):
     _description = '进项增值税专用发票'
 
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
+    company_currency_id = fields.Many2one(related='declaration_id.company_currency_id', store=True)
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
     number = fields.Char('发票号码', required=True)
     date = fields.Date('开票日期', default=fields.Date.context_today)
     supplier_id = fields.Many2one('res.partner', '供应商')
     amount = fields.Monetary('价税合计', currency_field='currency_id')
     tax_amount = fields.Monetary('进项税额', currency_field='currency_id')
+    # 匹配与计税都按本位币：外币专票不折算，数量级会直接错。
+    net_amount_company = fields.Monetary('不含税金额（本位币）', compute='_compute_company_amounts',
+                                        store=True, currency_field='company_currency_id')
+    amount_company = fields.Monetary('价税合计（本位币）', compute='_compute_company_amounts',
+                                     store=True, currency_field='company_currency_id')
+
+    @api.depends('amount', 'tax_amount', 'currency_id', 'date', 'declaration_id.company_currency_id')
+    def _compute_company_amounts(self):
+        for rec in self:
+            company = rec.declaration_id.company_id or rec.env.company
+            if rec.currency_id == rec.company_currency_id:
+                rec.amount_company = rec.amount
+                rec.net_amount_company = rec.amount - rec.tax_amount
+                continue
+            rate_date = rec.date or fields.Date.context_today(rec)
+            rec.amount_company = rec.currency_id._convert(
+                rec.amount, rec.company_currency_id, company, rate_date)
+            rec.net_amount_company = rec.currency_id._convert(
+                rec.amount - rec.tax_amount, rec.company_currency_id, company, rate_date)
 
 
 class PgtFxReceipt(models.Model):

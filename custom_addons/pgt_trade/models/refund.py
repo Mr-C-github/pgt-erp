@@ -15,7 +15,8 @@ class PgtTaxRefund(models.Model):
 
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', required=True, ondelete='cascade')
     company_id = fields.Many2one(related='declaration_id.company_id', store=True)
-    currency_id = fields.Many2one(related='declaration_id.currency_id', store=True)
+    # 退税额是人民币口径：计税基数取本位币，不跟报关币种走，否则 USD 单会算成 USD。
+    currency_id = fields.Many2one(related='declaration_id.company_currency_id', store=True)
     date = fields.Date('建账日期', default=fields.Date.context_today)
 
     tax_base = fields.Monetary('计税金额', compute='_compute_refund', store=True, currency_field='currency_id')
@@ -33,19 +34,19 @@ class PgtTaxRefund(models.Model):
     export_filename = fields.Char('导出文件名')
     note = fields.Text('备注')
 
-    @api.depends('declaration_id.input_invoice_ids.amount', 'declaration_id.input_invoice_ids.tax_amount',
+    @api.depends('declaration_id.input_invoice_ids.net_amount_company',
                  'declaration_id.line_ids.subtotal', 'declaration_id.line_ids.tax_rate')
     def _compute_refund(self):
         """计税依据是「购进金额」，不是出口售价（2026-12-02 修）。
 
         外贸企业免退税的应退税额 = 增值税专用发票不含税金额 × 退税率。
         原实现拿报关金额当计税基数，会按售价退税，虚高且不合规。
-        多 HS 编码时按各行报关金额占比分摊购进金额。
+        多 HS 编码时按各行报关金额占比分摊购进金额；金额一律取本位币口径。
         """
         for rec in self:
             lines = rec.declaration_id.line_ids
             decl_total = sum(lines.mapped('subtotal'))
-            cost_base = sum(i.amount - i.tax_amount for i in rec.declaration_id.input_invoice_ids)
+            cost_base = sum(rec.declaration_id.input_invoice_ids.mapped('net_amount_company'))
             if not decl_total or not cost_base:
                 rec.tax_base = 0.0
                 rec.refund_amount = 0.0

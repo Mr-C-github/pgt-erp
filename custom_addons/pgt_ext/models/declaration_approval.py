@@ -24,6 +24,10 @@ class PgtExportDeclaration(models.Model):
 
         只靠视图 groups= 是假守卫：RPC 调用可绕过界面直接调方法。
         """
+        # 系统管理员保留应急复核权：复核员不在岗时不该整条链路停摆。
+        # 复核人仍会记进 approved_by，审计查得到是谁按的。
+        if self.env.user.has_group('base.group_system'):
+            return
         if not self.env.user.has_group('pgt_ext.group_approver'):
             raise UserError(_('只有「财务复核员」可以复核报关单。'))
 

@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 对开单只有财务与业务负责人用得上；仓库看调拨单即可，不必看到票的金额 -->
     <menuitem id="menu_pgt_intercompany_root" name="集团合并" parent="pgt_trade.menu_pgt_trade_root"
-              sequence="80"/>
+              groups="account.group_account_invoice,base.group_system" sequence="80"/>
     <menuitem id="menu_pgt_intercompany_deal" name="内部购销对开" parent="menu_pgt_intercompany_root"
               action="action_pgt_intercompany_deal" sequence="10"/>
+    <!-- 合并抵消是对外报表口径，只给会计管理员；复核员只审单不编表 -->
     <menuitem id="menu_pgt_consolidation" name="合并抵消测算" parent="menu_pgt_intercompany_root"
+              groups="account.group_account_manager,base.group_system"
               action="action_pgt_consolidation_run" sequence="20"/>
 </odoo>

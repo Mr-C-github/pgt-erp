@@ -1,0 +1,14 @@
+# /etc/logrotate.d/odoo
+# Odoo 自己不复位日志句柄，所以用 copytruncate：先拷贝再截断，进程不用重启。
+/var/log/odoo/odoo.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su odoo odoo
+}
+
+# nginx 的日志已在发行版默认配置里轮转，这里不重复定义，避免两处规则打架。

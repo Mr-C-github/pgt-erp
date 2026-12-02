@@ -1,0 +1,48 @@
+; Odoo 19.0 Community · 生产模板
+; 不要直接改这个文件：由 deploy/prod/render-conf.sh 用环境变量渲染出 /etc/odoo/odoo.conf（权限 600）。
+;
+; 与本地开发配置的差别（每一条都对应一次实测踩坑）：
+;   dbfilter        开发时用 db_name 兜底，实测会让匿名门户请求路由到错误的库 → 生产锁死单库
+;   list_db=False   数据库管理器可被匿名枚举、下载备份
+;   proxy_mode      反代后面不开会拿到 127.0.0.1 作为来访 IP，限流与审计全失效
+;   workers>0       单进程线程模式下长事务会互相阻塞
+;   http_interface  只监听环回，外网只能经 nginx 进来
+
+[options]
+
+; ---------- 安全 ----------
+admin_passwd = __ADMIN_PASSWD__
+list_db = False
+dbfilter = ^pgt_erp$
+without_demo = all
+
+; ---------- 数据库 ----------
+db_host = 127.0.0.1
+db_port = 5432
+db_user = odoo
+db_password = __DB_PASSWORD__
+db_name = pgt_erp
+db_maxconn = 64
+
+; ---------- 服务 ----------
+http_port = 8069
+http_interface = 127.0.0.1
+proxy_mode = True
+workers = __WORKERS__
+max_cron_threads = 2
+
+; 单请求资源上限：超了由 Odoo 自己杀掉，避免一个导出把整机拖死
+limit_memory_soft = 629145600
+limit_memory_hard = 805306368
+limit_request = 8192
+limit_time_cpu = 120
+limit_time_real = 240
+
+; ---------- 路径 ----------
+addons_path = /opt/odoo/addons,/opt/odoo/odoo/addons,/opt/odoo/custom_addons
+data_dir = /var/lib/odoo
+server_wide_modules = base,web
+
+; ---------- 日志 ----------
+logfile = /var/log/odoo/odoo.log
+log_level = warn

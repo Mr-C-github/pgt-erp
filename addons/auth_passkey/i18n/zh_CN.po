@@ -216,7 +216,7 @@ msgstr "凭证标识符应是唯一的。"
 #. odoo-python
 #: code:addons/auth_passkey/models/res_users.py:0
 msgid "Unknown passkey"
-msgstr "位置通行密钥"
+msgstr "未注册的通行密钥"
 
 #. module: auth_passkey
 #: model_terms:ir.ui.view,arch_db:auth_passkey.res_users_identitycheck_view_form_passkey
@@ -226,7 +226,7 @@ msgstr "使用通行密钥"
 #. module: auth_passkey
 #: model_terms:ir.ui.view,arch_db:auth_passkey.auth_passkey_login_oauth
 msgid "Use a Passkey"
-msgstr "使用密码"
+msgstr "使用通行密钥（免密码）"
 
 #. module: auth_passkey
 #: model_terms:ir.ui.view,arch_db:auth_passkey.res_users_identitycheck_view_form_passkey

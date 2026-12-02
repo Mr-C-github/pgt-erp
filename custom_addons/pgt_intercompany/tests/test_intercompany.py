@@ -148,6 +148,17 @@ class TestIntercompanyDeal(TransactionCase):
         self.assertAlmostEqual(product.with_context(
             location=from_wh.lot_stock_id.id).qty_available, 10.0, places=2)
 
+    def test_clerk_cannot_post_deal(self):
+        """过账会同时产生两张凭证和两段调拨，越权执行等于替别人动两家主体的账。"""
+        clerk = self.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "普通录入员", "login": "ic_clerk",
+            "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+        })
+        deal = self._deal(amount=100.0)
+        with self.assertRaises(UserError):
+            deal.with_user(clerk).action_post()
+        self.assertEqual(deal.state, "draft", "被拦后不得留下半截状态")
+
     def test_no_picking_without_lines(self):
         deal = self._deal(amount=200.0)
         deal.action_post()

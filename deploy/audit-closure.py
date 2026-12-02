@@ -22,7 +22,8 @@ def add(level, kind, detail):
 # 1. 自研模型的权限覆盖
 models = env["ir.model"].search([("model", "like", "pgt.%")])
 # 抽象混入没有表，也就没有权限可配，不算断链
-models = models.filtered(lambda m: m.model not in ("pgt.audit.mixin",))
+ABSTRACT = ("pgt.audit.mixin", "pgt.role.guard")
+models = models.filtered(lambda m: m.model not in ABSTRACT)
 for model in models:
     rules = env["ir.model.access"].search([("model_id", "=", model.id)])
     if not rules:
@@ -72,6 +73,19 @@ for model in models:
         no_company.append(model.model)
 if no_company:
     add("P1", "缺 company_id", ", ".join(no_company[:6]))
+
+# 3b. 应急通道是否成立：系统管理员必须能维护业务数据。
+# 实测踩到：pgt.asset 只给 account.group_account_user 写权限，管理员点关账直接被 ACL 拦，
+# 「管理员可应急」就成了一句空话。
+admin = env.ref("base.user_admin")
+for model in models:
+    if model.model in ("pgt.audit.log",):    # 审计日志按设计只读，谁都不能改
+        continue
+    Model = env.get(model.model)
+    if Model is None:
+        continue
+    if not Model.with_user(admin).has_access("write"):
+        add("P0", "管理员不可写", model.model)
 
 # 4. 报表动作能否解析
 for report in env["ir.actions.report"].search([("model", "like", "pgt.%")]):

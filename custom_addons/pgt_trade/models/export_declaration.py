@@ -11,6 +11,7 @@ class PgtExportDeclaration(models.Model):
 
     _name = 'pgt.export.declaration'
     _description = '出口报关单'
+    _inherit = ['pgt.role.guard']
     _order = 'date desc, id desc'
 
     name = fields.Char('报关单号', required=True, copy=False, default='/', index=True)

@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 class PgtAsset(models.Model):
     _name = 'pgt.asset'
     _description = '固定资产卡片'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'pgt.role.guard']
     _order = 'acquisition_date desc, id desc'
 
     name = fields.Char('资产名称', required=True, tracking=True)
@@ -60,9 +60,11 @@ class PgtAsset(models.Model):
             rec.state = 'running'
 
     def action_close(self):
+        self._pgt_require('finance', _('资产关账'))
         self.write({'state': 'closed'})
 
     def action_run_depreciation(self):
+        self._pgt_require('finance', _('计提折旧'))
         """按月计提，幂等到当期为止：已计提的月份不会重复生成。"""
         today = fields.Date.context_today(self)
         for rec in self.filtered(lambda a: a.state == 'running'):

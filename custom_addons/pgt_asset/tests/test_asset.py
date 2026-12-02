@@ -1,3 +1,5 @@
+from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -47,3 +49,14 @@ class TestAsset(TransactionCase):
         asset.write({"expense_account_id": False})
         with self.assertRaises(Exception):
             asset.action_activate()
+
+    def test_clerk_cannot_close_asset(self):
+        """关账是不可回退的财务动作，不该由任意内部用户执行。"""
+        clerk = self.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "普通录入员", "login": "asset_clerk",
+            "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+        })
+        asset = self._asset(cost=1000.0, years=5, date=fields.Date.to_date("2026-01-01"))
+        with self.assertRaises(UserError):
+            asset.with_user(clerk).action_close()
+        self.assertEqual(asset.state, "draft", "被拦后状态不得变化")

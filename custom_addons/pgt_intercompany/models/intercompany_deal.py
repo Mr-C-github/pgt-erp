@@ -11,7 +11,7 @@ from odoo.exceptions import UserError
 class PgtIntercompanyDeal(models.Model):
     _name = 'pgt.intercompany.deal'
     _description = '内部购销对开单'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'pgt.role.guard']
     _order = 'date desc, id desc'
 
     name = fields.Char('单号', default='/', copy=False, required=True)
@@ -410,7 +410,11 @@ class PgtIntercompanyDeal(models.Model):
         return True
 
     def action_post(self):
-        """先补齐再一起过账：只过一侧会让内部往来长期挂单边。"""
+        """先补齐再一起过账：只过一侧会让内部往来长期挂单边。
+
+        这一步同时产生两张凭证和两段调拨，越权执行等于让别人替你动两家主体的账。
+        """
+        self._pgt_require('finance', _('过账内部对开单'))
         for deal in self:
             if not (deal.seller_move_id and deal.purchase_move_id):
                 deal.action_create_moves()
@@ -433,6 +437,7 @@ class PgtIntercompanyDeal(models.Model):
 
     def action_retry_picking(self):
         """补齐库存或改完主数据后重试：只补未完成的调拨，不重建已完成的。"""
+        self._pgt_require('stock_or_finance', _('重试内部调拨'))
         for deal in self:
             if not deal.line_ids:
                 continue

@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -10,6 +10,7 @@ class PgtAgentStatement(models.Model):
     """
 
     _name = 'pgt.agent.statement'
+    _inherit = ['pgt.role.guard']
     _description = '综服结算单（B 路线）'
     _order = 'date desc, id desc'
 
@@ -58,6 +59,7 @@ class PgtAgentStatement(models.Model):
             raise UserError('该报关单走的是 A 路线，不能生成综服结算。')
 
     def action_reconcile(self):
+        self._pgt_require('finance', _('综服结算对账'))
         for rec in self:
             if not rec.received_amount:
                 raise UserError('先录入综服实结金额再对账。')

@@ -38,6 +38,7 @@ class PgtConsolidationLine(models.TransientModel):
 
 class PgtConsolidationRun(models.TransientModel):
     _name = 'pgt.consolidation.run'
+    _inherit = ['pgt.role.guard']
     _description = '合并抵消测算'
 
     date_from = fields.Date('开始日期', required=True)
@@ -109,6 +110,7 @@ class PgtConsolidationRun(models.TransientModel):
 
     def action_compute(self):
         self.ensure_one()
+        self._pgt_require('consolidation', _('合并抵消测算'))
         companies = self.company_ids
         if not companies:
             return False

@@ -23,13 +23,10 @@ class PgtExportDeclaration(models.Model):
         """复核动作在 Python 层也要校验群组。
 
         只靠视图 groups= 是假守卫：RPC 调用可绕过界面直接调方法。
+        口径统一由 pgt.role.guard 提供（含系统管理员应急通道），
+        不在这里再写一份，避免两处判断分叉。
         """
-        # 系统管理员保留应急复核权：复核员不在岗时不该整条链路停摆。
-        # 复核人仍会记进 approved_by，审计查得到是谁按的。
-        if self.env.user.has_group('base.group_system'):
-            return
-        if not self.env.user.has_group('pgt_ext.group_approver'):
-            raise UserError(_('只有「财务复核员」可以复核报关单。'))
+        self._pgt_require('approver', _('复核报关单'))
 
     def action_submit(self):
         for rec in self:

@@ -11,17 +11,23 @@
 
 ROLES = {
     "admin":   {"label": "系统管理员", "approve": True,  "post_move": True,
-                "see_consolidation": True},
+                "see_consolidation": True, "finance_action": True,
+                "post_deal": True},
     "pgt":     {"label": "业务负责人", "approve": False, "post_move": True,
-                "see_consolidation": True},
+                "see_consolidation": True, "finance_action": True,
+                "post_deal": True},
     "finance": {"label": "财务复核员", "approve": True,  "post_move": True,
-                "see_consolidation": False},
+                "see_consolidation": False, "finance_action": True,
+                "post_deal": True},
     "trade":   {"label": "外贸业务员", "approve": False, "post_move": False,
-                "see_consolidation": False},
+                "see_consolidation": False, "finance_action": False,
+                "post_deal": False},
     "warehouse": {"label": "仓库管理员", "approve": False, "post_move": False,
-                  "see_consolidation": False},
+                  "see_consolidation": False, "finance_action": False,
+                  "post_deal": False},
     "api":     {"label": "接口账号",   "approve": False, "post_move": False,
-                "see_consolidation": False},
+                "see_consolidation": False, "finance_action": False,
+                "post_deal": False},
 }
 
 results = []
@@ -69,6 +75,15 @@ def submitted_decl():
 
 _decl_ref = submitted_decl()
 
+# 关账只看状态变化，不构造折旧条件
+_acc = env["account.account"].search([("account_type", "=", "expense")], limit=1)
+_asset = env["pgt.asset"].create({
+    "name": "角色验收资产", "code": "FA-ROLE-CHK", "cost": 1000.0,
+    "useful_years": 5, "acquisition_date": "2026-01-01", "salvage_rate": 0.0,
+    "journal_id": env["account.journal"].search([("type", "=", "general")], limit=1).id,
+    "expense_account_id": _acc.id, "accumulated_account_id": _acc.id,
+})
+
 # 凭证行必须带科目，否则在 SQL 约束那一层就被挡掉（跟权限无关）
 _account = env["account.account"].search(
     [("account_type", "=", "expense")], limit=1) or env["account.account"].search([], limit=1)
@@ -105,6 +120,27 @@ for login, spec in ROLES.items():
         check("P1", login, "应能过账凭证", not blocked, why or "")
     else:
         check("P1", login, "不应过账凭证", blocked, why or "未拦截")
+
+    # 2b) 退税台账推进：不可回退的财务动作
+    refund = env["pgt.tax.refund"].create({"declaration_id": _decl_ref.id})
+    blocked, why = attempted(lambda: refund.with_user(u).action_mark_filed())
+    check("P0", login, "退税台账权限", blocked != spec["finance_action"],
+          why if spec["finance_action"] else (why or "未拦截"))
+
+    # 2c) 资产关账：会锁住后续折旧
+    blocked, why = attempted(lambda: _asset.with_user(u).action_close())
+    check("P0", login, "资产关账权限", blocked != spec["finance_action"],
+          why if spec["finance_action"] else (why or "未拦截"))
+
+    # 2d) 内部对开过账：同时动两家主体的账与库存
+    deal = env["pgt.intercompany.deal"].create({
+        "seller_company_id": main_company.id, "buyer_company_id": hk_company.id,
+        "trade_currency_id": env.ref("base.USD").id,
+        "amount": 100.0, "qty": 1.0, "unit_cost": 60.0, "remain_qty": 1.0,
+    })
+    blocked, why = attempted(lambda: deal.with_user(u).action_post())
+    check("P0", login, "对开单过账权限", blocked != spec["post_deal"],
+          why if spec["post_deal"] else (why or "未拦截"))
 
     # 3) 合并报表菜单可见性
     target = env.ref("pgt_intercompany.menu_pgt_consolidation", raise_if_not_found=False)

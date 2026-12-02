@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -10,6 +10,7 @@ class PgtTaxRefund(models.Model):
     """
 
     _name = 'pgt.tax.refund'
+    _inherit = ['pgt.role.guard']
     _description = '退税台账（A 路线）'
     _order = 'create_date desc, id desc'
 
@@ -59,13 +60,16 @@ class PgtTaxRefund(models.Model):
             rec.refund_amount = cost_base * weighted_rate / 100.0
 
     def action_confirm(self):
+        self._pgt_require('finance', _('确认退税台账'))
         for rec in self:
             if not rec.refund_amount:
                 raise UserError('应退税额为 0，先检查报关明细的 HS 编码是否在退税率表里。')
             rec.state = 'confirmed'
 
     def action_mark_filed(self):
+        self._pgt_require('finance', _('标记已申报'))
         self.write({'state': 'filed'})
 
     def action_mark_received(self):
+        self._pgt_require('finance', _('登记退税款到账'))
         self.write({'state': 'received'})

@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_pgt_asset,pgt.asset,model_pgt_asset,account.group_account_user,1,1,1,1
 access_pgt_asset_depreciation,pgt.asset.depreciation,model_pgt_asset_depreciation,account.group_account_user,1,1,1,1
+access_pgt_asset_manager,pgt.asset.manager,model_pgt_asset,account.group_account_manager,1,1,1,1
+access_pgt_asset_depreciation_manager,pgt.asset.depreciation.manager,model_pgt_asset_depreciation,account.group_account_manager,1,1,1,1
+access_pgt_asset_admin,pgt.asset.system,model_pgt_asset,base.group_system,1,1,1,1
+access_pgt_asset_depreciation_admin,pgt.asset.depreciation.system,model_pgt_asset_depreciation,base.group_system,1,1,1,1

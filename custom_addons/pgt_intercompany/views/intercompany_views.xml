@@ -15,6 +15,7 @@
                 <field name="seller_amount_company" optional="hide" sum="境内本位币合计"/>
                 <field name="buyer_amount_company" optional="hide" sum="离岸本位币合计"/>
                 <field name="margin_amount" optional="show"/>
+                <field name="unrealized_profit" optional="show" sum="未实现利润合计"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'posted'"
@@ -64,6 +65,14 @@
                             <field name="margin_percent"/>
                         </group>
                     </group>
+                    <group string="数量与未实现利润">
+                        <field name="qty" readonly="state == 'cancel'"/>
+                        <field name="unit_cost" readonly="state == 'cancel'"/>
+                        <field name="internal_profit"/>
+                        <field name="remain_qty" readonly="state == 'cancel'"
+                               help="期末盘点后填：这批货还有多少没卖给集团外客户"/>
+                        <field name="unrealized_profit"/>
+                    </group>
                     <group>
                         <field name="transfer_price_note" readonly="state != 'draft'"
                                placeholder="例：按上月同类芯片成交价下浮 2%，作为内部结算价"/>
@@ -91,6 +100,10 @@
                 <filter name="filter_posted" string="已入账" domain="[('state','=','posted')]"/>
                 <filter name="filter_no_move" string="未生成发票"
                         domain="[('seller_move_id','=',False)]"/>
+                <filter name="filter_missing_cost" string="缺境内成本"
+                        domain="[('unit_cost','=',0)]"/>
+                <filter name="filter_in_stock" string="仍有库存"
+                        domain="[('remain_qty','&gt;',0)]"/>
                 <group>
                     <filter name="group_seller" string="境内主体" context="{'group_by':'seller_company_id'}"/>
                     <filter name="group_month" string="月份" context="{'group_by':'date:month'}"/>

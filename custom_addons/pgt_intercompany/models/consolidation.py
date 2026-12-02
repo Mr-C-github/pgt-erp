@@ -59,6 +59,13 @@ class PgtConsolidationRun(models.TransientModel):
     group_margin = fields.Monetary(
         '合并毛利', currency_field='currency_id', readonly=True)
     group_margin_percent = fields.Float('合并毛利率 %', readonly=True)
+    unrealized_profit = fields.Monetary(
+        '未实现利润', currency_field='currency_id', readonly=True,
+        help='期末仍在集团库存的内部利润，已从合并毛利中剔除')
+    deals_missing_cost = fields.Integer(
+        '缺成本数据的对开单', readonly=True,
+        help='这些单没填境内成本单价，未实现利润无法计算，合并毛利会偏高')
+
     ar_ap_gap = fields.Monetary(
         '内部往来差额', currency_field='currency_id', readonly=True,
         help='理想值为 0；不为 0 说明两侧有一张票没入账或金额不一致')
@@ -74,6 +81,31 @@ class PgtConsolidationRun(models.TransientModel):
         if 'date_to' in fields_list and not res.get('date_to'):
             res['date_to'] = fields.Date.context_today(self)
         return res
+
+    def _unrealized_profit(self, companies):
+        """集团内部利润里、期末还压在库存中的那部分。
+
+        口径：只看已入账、买方在合并范围内的对开单；缺境内成本单价的单不猜，
+        单独计数返回，让使用方知道这个数还差哪几张单。
+        """
+        deals = self.env['pgt.intercompany.deal'].sudo().search([
+            ('state', '=', 'posted'),
+            ('date', '>=', self.date_from),
+            ('date', '<=', self.date_to),
+            ('buyer_company_id', 'in', companies.ids),
+        ])
+        unrealized = 0.0
+        missing = 0
+        for deal in deals:
+            if not (deal.unit_cost and deal.qty):
+                missing += 1
+                continue
+            if not deal.remain_qty:
+                continue
+            unrealized += deal.trade_currency_id._convert(
+                deal.unrealized_profit, self.currency_id,
+                deal.buyer_company_id, deal.date or self.date_to, round=False)
+        return (unrealized, missing)
 
     def action_compute(self):
         self.ensure_one()
@@ -144,8 +176,13 @@ class PgtConsolidationRun(models.TransientModel):
         ar_total = sum(r['ar_internal'] for r in rows.values())
         ap_total = sum(r['ap_internal'] for r in rows.values())
 
+        unrealized, missing = self._unrealized_profit(companies)
+
         self.group_revenue = total_revenue - internal_revenue
-        self.group_cost = total_cost - internal_cost
+        # 未实现利润加回成本：存货里多出来的那部分利润不能在合并毛利里兑现
+        self.group_cost = total_cost - internal_cost + unrealized
+        self.unrealized_profit = unrealized
+        self.deals_missing_cost = missing
         self.internal_amount = max(internal_revenue, internal_cost)
         self.group_margin = self.group_revenue - self.group_cost
         self.group_margin_percent = (

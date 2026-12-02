@@ -105,6 +105,41 @@ class TestIntercompanyDeal(TransactionCase):
         run.action_compute()
         return run
 
+    def test_unrealized_profit_only_on_remaining_stock(self):
+        """未实现利润按「期末还在库的比例」算，不能全额剔也不能不剔。"""
+        deal = self._deal(amount=1000.0, qty=100.0, unit_cost=8.0, remain_qty=40.0)
+        # 内部利润 = 1000 - 100*8 = 200；留在库里的 40% 即 80
+        self.assertAlmostEqual(deal.internal_profit, 200.0, places=2)
+        self.assertAlmostEqual(deal.unrealized_profit, 80.0, places=2)
+
+    def test_unrealized_is_zero_when_all_sold_out(self):
+        deal = self._deal(amount=600.0, qty=60.0, unit_cost=5.0, remain_qty=0.0)
+        self.assertAlmostEqual(deal.unrealized_profit, 0.0, places=2)
+
+    def test_remain_qty_cannot_exceed_transfer(self):
+        with self.assertRaises(UserError):
+            self._deal(amount=100.0, qty=10.0, unit_cost=5.0, remain_qty=11.0)
+
+    def test_consolidation_subtracts_unrealized_from_margin(self):
+        before = self._run()
+        deal = self._deal(amount=1000.0, qty=100.0, unit_cost=8.0, remain_qty=50.0)
+        deal.action_post()
+        after = self._run()
+        self.assertAlmostEqual(
+            after.unrealized_profit - before.unrealized_profit, 100.0, places=1,
+            msg="留在库存里的 50% 内部利润必须从合并毛利中剔除")
+        self.assertAlmostEqual(
+            after.group_margin - before.group_margin, -100.0, places=1,
+            msg="剔除后合并毛利应减少等额")
+
+    def test_consolidation_counts_deals_without_cost(self):
+        before = self._run()
+        deal = self._deal(amount=500.0)
+        deal.action_post()          # 没填 unit_cost
+        after = self._run()
+        self.assertEqual(after.deals_missing_cost - before.deals_missing_cost, 1,
+                         "缺境内成本的单要计数，不能静默当 0")
+
     def test_consolidation_eliminates_internal_trade(self):
         # 库里已有真实单据，只能比「前后增量」，不能断言绝对值为 0
         before = self._run()

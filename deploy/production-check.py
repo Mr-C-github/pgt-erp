@@ -88,7 +88,8 @@ def main():
         "list_db = %s（生产应为 False）" % list_db)
 
     # 8. 关键自研模块
-    mods = ("pgt_trade", "pgt_ext", "pgt_asset", "pgt_industry")
+    mods = ("pgt_trade", "pgt_ext", "pgt_asset", "pgt_industry",
+            "pgt_portal", "pgt_intercompany")
     cur.execute(
         "select name, state from ir_module_module where name = any(%s)", (list(mods),)
     )
@@ -103,6 +104,63 @@ def main():
         "where state = 'installed' and name in ('crm_iap_mine', 'website_crm_iap_reveal')"
     )
     add("PASS" if not bad else "BLOCKER", "外联模块", "未装 IAP 挖掘" if not bad else "已装 %s 个" % bad)
+
+    # 10. 门户隔离规则：没有记录规则等于客户能翻到别家的单证
+    portal_rule = one(
+        "select count(*) from ir_rule r join ir_model m on m.id = r.model_id "
+        "where m.model = 'pgt.export.declaration' "
+        "and r.domain_force like '%commercial_partner_id%'"
+    )
+    add("PASS" if portal_rule else "BLOCKER", "门户隔离规则",
+        "%s 条" % portal_rule if portal_rule else "缺失，客户可读到别家单证")
+
+    # 11. 多主体隔离规则：自定义模型不会自动获得多公司规则
+    mc_rules = one(
+        "select count(*) from ir_rule r join ir_model m on m.id = r.model_id "
+        "where m.model in ('pgt.export.declaration', 'pgt.fx.receipt', "
+        "'pgt.input.invoice', 'pgt.tax.refund', 'pgt.agent.statement') "
+        "and r.domain_force like '%company_ids%'"
+    )
+    add("PASS" if mc_rules >= 5 else "WARN", "多主体隔离规则", "%s 条" % mc_rules)
+
+    # 12. 审计留痕是否真的在写
+    audit = one(
+        "select count(*) from pgt_audit_log "
+        "where create_date > now() - interval '7 days'"
+    ) if one("select to_regclass('public.pgt_audit_log')") else None
+    if audit is None:
+        add("WARN", "审计留痕", "表不存在，pgt_ext 未升级到含留痕版本")
+    else:
+        add("PASS" if audit else "WARN", "审计留痕", "近 7 天 %s 条" % audit)
+
+    # 13. 离岸主体账套完整性：没科目/没汇率会让折算静默退化成 1:1
+    companies = one("select count(*) from res_company")
+    if companies > 1:
+        broken = one(
+            "select count(*) from res_company c where not exists ("
+            "  select 1 from account_account a join account_account_res_company_rel r"
+            "    on r.account_account_id = a.id where r.res_company_id = c.id)"
+        )
+        no_rate = one(
+            "select count(*) from res_company c where not exists ("
+            "  select 1 from res_currency_rate r where r.company_id = c.id)"
+        )
+        add("PASS" if not broken else "BLOCKER", "多主体科目",
+            "%s 个主体缺科目表" % broken if broken else "齐备")
+        add("PASS" if not no_rate else "WARN", "多主体汇率",
+            "%s 个主体无汇率，折算会退化为 1:1" % no_rate if no_rate else "齐备")
+
+    # 14. 服务只挂生产库：多库时匿名链接会落到第一个库
+    db_name = ""
+    if os.path.exists(CONF):
+        with open(CONF) as fh:
+            for line in fh:
+                if line.strip().startswith("db_name"):
+                    db_name = line.split("=")[-1].strip()
+    if "," in db_name:
+        add("WARN", "服务库范围", "db_name 含多库（%s），匿名链接可能落到错库" % db_name)
+    else:
+        add("PASS", "服务库范围", db_name or "未限制（生产应指定单一库）")
 
     width = max(len(r[1]) for r in results)
     for level, item, detail in results:

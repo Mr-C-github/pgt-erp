@@ -30,7 +30,11 @@
                         </group>
                         <group string="抵消与核对">
                             <field name="internal_amount"/>
-                            <field name="ar_ap_gap"/>
+                            <field name="unrealized_profit"/>
+                            <field name="deals_missing_cost"
+                                   decoration-warning="deals_missing_cost &gt; 0"/>
+                            <field name="ar_ap_gap"
+                                   decoration-warning="ar_ap_gap != 0"/>
                         </group>
                     </group>
                     <field name="line_ids" readonly="1">
@@ -46,7 +50,10 @@
                         </list>
                     </field>
                     <div class="text-muted mt-2">
-                        内部往来差额理想为 0。不为 0 通常是一侧发票未过账，或两张票金额不一致。
+                        内部往来差额理想为 0：不为 0 通常是一侧发票未过账，或两张票金额不一致。
+                    </div>
+                    <div class="text-muted">
+                        缺成本数据的对开单不计入未实现利润（不猜数），补上境内成本单价后本数才完整。
                     </div>
                 </sheet>
             </form>

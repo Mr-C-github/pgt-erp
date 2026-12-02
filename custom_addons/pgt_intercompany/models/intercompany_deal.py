@@ -45,6 +45,23 @@ class PgtIntercompanyDeal(models.Model):
     buyer_currency_id = fields.Many2one(
         related='buyer_company_id.currency_id', store=True, string='离岸本位币')
 
+    qty = fields.Float('内部转让数量', default=1.0, digits='Product Unit of Measure',
+                       help='本单转让的实物数量，用于算未实现利润（缺省按 1 个计价单位）')
+    unit_cost = fields.Monetary(
+        '境内成本单价', currency_field='trade_currency_id',
+        help='境内主体取得该批货的成本单价；留空则该单不参与未实现利润剔除')
+    remain_qty = fields.Float(
+        '期末仍在集团库存', digits='Product Unit of Measure',
+        help='期末盘点后填：这批货有多少还没卖给集团外客户。留空视为全部已对外售出')
+    internal_profit = fields.Monetary(
+        '内部销售利润', compute='_compute_unrealized', store=True,
+        currency_field='trade_currency_id',
+        help='内部结算金额减去境内成本，即滞留在集团内部的利润')
+    unrealized_profit = fields.Monetary(
+        '未实现利润', compute='_compute_unrealized', store=True,
+        currency_field='trade_currency_id',
+        help='期末仍在集团库存的那部分内部利润，合并时必须从毛利里剔除')
+
     resale_price = fields.Monetary(
         '离岸对外售价', currency_field='trade_currency_id',
         help='离岸主体转售给集团外客户的单价，用于算内部交易毛利')
@@ -101,12 +118,31 @@ class PgtIntercompanyDeal(models.Model):
                     deal.buyer_company_id, date)
                 if deal.buyer_company_id else 0.0)
 
+    @api.depends('amount', 'qty', 'unit_cost', 'remain_qty', 'state')
+    def _compute_unrealized(self):
+        for deal in self:
+            if deal.unit_cost and deal.qty:
+                deal.internal_profit = deal.amount - deal.qty * deal.unit_cost
+            else:
+                deal.internal_profit = 0.0
+            if deal.internal_profit and deal.remain_qty and deal.qty:
+                ratio = min(deal.remain_qty / deal.qty, 1.0)
+                deal.unrealized_profit = deal.internal_profit * ratio
+            else:
+                deal.unrealized_profit = 0.0
+
     @api.depends('resale_price', 'amount')
     def _compute_margin(self):
         for deal in self:
             deal.margin_amount = deal.resale_price - deal.amount
             deal.margin_percent = (
                 deal.margin_amount / deal.amount * 100.0) if deal.amount else 0.0
+
+    @api.constrains('qty', 'remain_qty')
+    def _check_remain_qty(self):
+        for deal in self:
+            if deal.remain_qty and deal.qty and deal.remain_qty > deal.qty + 1e-6:
+                raise UserError(_('期末库存数量不能超过本单转让数量。'))
 
     @api.constrains('seller_company_id', 'buyer_company_id')
     def _check_two_companies(self):

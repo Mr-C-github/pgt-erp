@@ -398,8 +398,7 @@
                                                     <t t-out="preference" />
                                                 </div>
                                                 <div class="by_odoo" style="margin-bottom: 15px;">
-                                                    Sent by <a href="https://www.odoo.com" target="_blank">
-                                                    <span class="odoo_link_text">Odoo</span></a>
+                                                    Sent by <span class="odoo_link_text">Odoo</span>
                                                     <t t-if="unsubscribe_token">
                                                         –
                                                         <a t-attf-href="/digest/#{object.id}/unsubscribe?token=#{unsubscribe_token}&amp;user_id=#{user.id}" target="_blank"
@@ -438,8 +437,7 @@
                             <div id="footer">
                                 <p style="font-weight: bold;" t-esc="company.name" />
                                 <p class="by_odoo" id="powered">
-                                    Powered by <a href="https://www.odoo.com" target="_blank" class="odoo_link">
-                                        <span class="odoo_link_text">Odoo</span></a>
+                                    Powered by <span class="odoo_link_text">Odoo</span>
                                 </p>
                             </div>
                         </tr>

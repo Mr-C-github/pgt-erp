@@ -179,12 +179,12 @@
                                     t-attf-onclick="navigator.clipboard.writeText('#{doc_url}')">Copy</button>
                                 </div>
                                 <p>Use the above REST URL to get structured data of the purchase order in UBL format.
-                                    <a href="https://www.odoo.com/documentation/">Read the documentation </a>to learn all the ways to connect your software with <a href="https://www.odoo.com">Odoo</a>.
+                                    Read the documentationto learn all the ways to connect your software with Odoo.
                                 </p>
                             </div>
                             <div>
                                 <h5>You don't use a good CRM software?</h5>
-                                <p><a href="https://www.odoo.com/app/sales">Start on Odoo</a>, it's 100% free! You'll save time creating beautiful quotations and track sales.</p>
+                                <p>Start on Odoo, it's 100% free! You'll save time creating beautiful quotations and track sales.</p>
                             </div>
                         </div>
                         <div class="modal-footer justify-content-between">

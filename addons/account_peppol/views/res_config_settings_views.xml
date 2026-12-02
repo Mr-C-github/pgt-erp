@@ -108,7 +108,7 @@
                                     <span><strong>Disconnected from Peppol!</strong></span>
                                     <p>
                                         Your database is not linked to Peppol anymore. This might be due to a database duplication or restoration.
-                                        <br/><a class="text-info" href="https://www.odoo.com/help-form" target="_blank"><strong>Contact us</strong></a>
+                                        <br/><strong>Contact us</strong>
                                         to reconnect your database to Peppol.
                                     </p>
                                 </div>

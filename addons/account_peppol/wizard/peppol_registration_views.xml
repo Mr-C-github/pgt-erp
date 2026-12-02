@@ -57,7 +57,7 @@
                         </div>
                         <div class="text-muted col" invisible="1">
                             If you don't have Itsme, please contact
-                            <a href="https://www.odoo.com/help" target="_blank">support</a>.
+                            support.
                         </div>
                         <div class="text-muted col" invisible="edi_mode != 'test'">
                             Test mode allows sending e-invoices through the test Peppol network.<br/>

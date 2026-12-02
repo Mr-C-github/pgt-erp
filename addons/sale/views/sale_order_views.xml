@@ -1073,15 +1073,7 @@
             </h2><p>
             Boost sales with online payments or signatures, upsells, and a great customer portal.
             </p>
-            <a
-                role="button"
-                class="btn btn-secondary"
-                href="https://www.odoo.com/documentation/latest/_downloads/4c54b867f6472b9cbcc233b4821d5c7b/sample_quotation.pdf"
-                target="_blank"
-            >
-                Check a sample. It's clean!
-            </a>
-        </field>
+                    </field>
     </record>
 
     <record id="sale_order_action_view_quotation_tree" model="ir.actions.act_window.view">
@@ -1110,15 +1102,7 @@
             </p><p>
             Boost sales with online payments or signatures, upsells, and a great customer portal.
             </p>
-            <a
-                role="button"
-                class="btn btn-secondary"
-                href="https://www.odoo.com/documentation/latest/_downloads/4c54b867f6472b9cbcc233b4821d5c7b/sample_quotation.pdf"
-                target="_blank"
-            >
-                Check a sample. It's clean!
-            </a>
-        </field>
+                    </field>
     </record>
 
     <record id="action_quotations_tree" model="ir.actions.act_window.view">

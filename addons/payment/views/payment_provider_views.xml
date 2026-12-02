@@ -38,7 +38,7 @@
                     <div class="oe_title">
                         <h1><field name="name" placeholder="Name"/></h1>
                         <div invisible="module_state == 'installed' or not module_id">
-                            <a invisible="not module_to_buy" href="https://odoo.com/pricing?utm_source=db&amp;utm_medium=module" target="_blank" class="btn btn-info" role="button">Upgrade</a>
+                            Upgrade
                             <button invisible="module_to_buy" type="object" class="btn btn-primary" name="button_immediate_install" string="Install"/>
                         </div>
                     </div>

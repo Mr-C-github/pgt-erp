@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        截图里要求去掉的「链接追踪器」菜单来自 utm 模块（营销 UTM 参数），
+        而 utm 是 sale 的依赖，删模块会把销售一起拖下水。
+        所以只摘菜单：链接追踪能力仍在，只是业务上用不到，不给它占一级入口。
+
+        为什么用 search 而不是 id：
+            `id="utm.menu_link_tracker_root"` 在第一次删除后 xmlid 就不存在了，
+            再升级会抛 "External ID not found"，模块从此升不动。
+            search 匹配不到时是空操作，重复升级安全。
+
+        为什么连子菜单一起删：
+            删父菜单时子菜单会被提升为一级菜单（Odoo 的行为），
+            只删父会留下一个孤立的 "UTMs" 顶级入口。
+    -->
+    <delete model="ir.ui.menu"
+            search="[('name', 'in', ['Link Tracker', '链接追踪器', 'UTMs', '营销参数'])]"/>
+
+</odoo>

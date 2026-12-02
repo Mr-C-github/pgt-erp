@@ -20,6 +20,7 @@
         'security/ir.model.access.csv',
         'security/multi_company.xml',
         'data/ir_sequence.xml',
+        'data/ui_trim.xml',
         'views/document_views.xml',
         'views/bank_import_views.xml',
         'views/fx_rate_views.xml',

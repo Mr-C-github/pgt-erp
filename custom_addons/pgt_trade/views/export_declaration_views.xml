@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_export_declaration_list" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.list</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="arch" type="xml">
+            <list string="出口报关单" decoration-danger="match_state == 'mismatch'"
+                  decoration-warning="match_state == 'missing'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="route"/>
+                <field name="agent_id" optional="hide"/>
+                <field name="declaration_amount" sum="报关合计"/>
+                <field name="invoice_amount" optional="show"/>
+                <field name="receipt_amount" optional="show"/>
+                <field name="match_state" widget="badge"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_export_declaration_form" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.form</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="arch" type="xml">
+            <form string="出口报关单">
+                <header>
+                    <button name="action_create_refund" type="object" string="生成退税台账"
+                            class="btn-primary" invisible="route != 'a_self'"/>
+                    <button name="action_create_statement" type="object" string="生成综服结算单"
+                            class="btn-primary" invisible="route != 'b_agent'"/>
+                    <field name="match_state" widget="statusbar" statusbar_visible="missing,mismatch,matched"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="date"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group>
+                            <field name="route"/>
+                            <field name="agent_id" invisible="route != 'b_agent'" required="route == 'b_agent'"/>
+                            <field name="tolerance"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="报关明细" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_name"/>
+                                    <field name="hs_code"/>
+                                    <field name="lot_ref"/>
+                                    <field name="qty"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="报关合计"/>
+                                    <field name="tax_rate"/>
+                                    <field name="refund_amount" sum="应退合计"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="进项发票" name="invoices">
+                            <field name="input_invoice_ids">
+                                <list editable="bottom">
+                                    <field name="number"/>
+                                    <field name="date"/>
+                                    <field name="supplier_id"/>
+                                    <field name="amount" sum="价税合计"/>
+                                    <field name="tax_amount" sum="进项合计"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="收汇" name="receipts">
+                            <field name="fx_receipt_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id"/>
+                                    <field name="exchange_rate"/>
+                                    <field name="amount_company" sum="本位币合计"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="三单比对" name="match">
+                            <group>
+                                <group>
+                                    <field name="declaration_amount"/>
+                                    <field name="invoice_amount"/>
+                                    <field name="receipt_amount"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                三者差值均在「匹配容差」内才算三单匹配；未匹配不可计税、不可对账。
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_export_declaration" model="ir.actions.act_window">
+        <field name="name">出口报关单</field>
+        <field name="res_model">pgt.export.declaration</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

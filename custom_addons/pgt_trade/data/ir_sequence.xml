@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_export_declaration" model="ir.sequence">
+            <field name="name">出口报关单</field>
+            <field name="code">pgt.export.declaration</field>
+            <field name="prefix">EXP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_agent_statement" model="ir.sequence">
+            <field name="name">综服结算单</field>
+            <field name="code">pgt.agent.statement</field>
+            <field name="prefix">AGT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

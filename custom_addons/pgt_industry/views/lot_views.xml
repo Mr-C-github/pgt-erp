@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_production_lot_form_inherit" model="ir.ui.view">
+        <field name="name">stock.lot.form.pgt.industry</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='inventory_group']" position="inside">
+                <field name="date_code"/>
+                <field name="expiry_date"/>
+                <field name="days_to_expiry"/>
+                <field name="is_expired"/>
+                <button name="action_compute_expiry" type="object" string="按 DateCode 推算有效期"
+                        class="btn-link" invisible="not date_code"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_production_lot_tree_inherit" model="ir.ui.view">
+        <field name="name">stock.lot.list.pgt.industry</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="date_code" optional="show"/>
+                <field name="expiry_date" optional="show"/>
+                <field name="is_expired" widget="boolean_toggle" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_template_form_shelf_life" model="ir.ui.view">
+        <field name="name">product.template.form.pgt.shelf.life</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='type']" position="after">
+                <field name="shelf_life_days" invisible="type != 'consu'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

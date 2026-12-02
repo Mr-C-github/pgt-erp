@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_iqc_order_list" model="ir.ui.view">
+        <field name="name">pgt.iqc.order.list</field>
+        <field name="model">pgt.iqc.order</field>
+        <field name="arch" type="xml">
+            <list string="来料质检" decoration-danger="state == 'failed'" decoration-success="state == 'passed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="picking_id" optional="show"/>
+                <field name="inspector_id" optional="hide"/>
+                <field name="pass_rate"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_iqc_order_form" model="ir.ui.view">
+        <field name="name">pgt.iqc.order.form</field>
+        <field name="model">pgt.iqc.order</field>
+        <field name="arch" type="xml">
+            <form string="来料质检单">
+                <header>
+                    <button name="action_start" type="object" string="开始检验" invisible="state != 'draft'"/>
+                    <button name="action_pass" type="object" string="判定合格" class="btn-primary"
+                            invisible="state not in ('draft','inspecting')"/>
+                    <button name="action_fail" type="object" string="判定不合格" invisible="state not in ('draft','inspecting')"/>
+                    <button name="action_return" type="object" string="退货" invisible="state != 'failed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,inspecting,passed,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="picking_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="inspector_id"/>
+                            <field name="pass_rate"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="检验明细" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="date_code"/>
+                                    <field name="qty"/>
+                                    <field name="checked_qty"/>
+                                    <field name="defect_qty"/>
+                                    <field name="label_verified"/>
+                                    <field name="date_code_consistent"/>
+                                    <field name="appearance_ok"/>
+                                    <field name="result"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                合格判定要求每一行都判为「合格」；原厂标签核验与 DateCode 一致性是防翻新件的关键项。
+                            </div>
+                        </page>
+                        <page string="备注" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_iqc_order" model="ir.actions.act_window">
+        <field name="name">来料质检</field>
+        <field name="res_model">pgt.iqc.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="seq_pgt_iqc_order" model="ir.sequence">
+        <field name="name">来料质检单</field>
+        <field name="code">pgt.iqc.order</field>
+        <field name="prefix">IQC/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="view_picking_form_iqc" model="ir.ui.view">
+        <field name="name">stock.picking.form.pgt.iqc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="iqc_state"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

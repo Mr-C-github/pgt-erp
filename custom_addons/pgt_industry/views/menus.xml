@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pgt_industry_root" name="行业功能" sequence="76"/>
+
+    <menuitem id="menu_pgt_iqc" name="来料质检" parent="menu_pgt_industry_root"
+              action="action_pgt_iqc_order" sequence="10"/>
+
+    <menuitem id="menu_pgt_alternative" name="替代料" parent="menu_pgt_industry_root"
+              action="action_pgt_alternative" sequence="20"/>
+
+    <menuitem id="menu_pgt_aging" name="库龄分析" parent="menu_pgt_industry_root"
+              action="action_stock_quant_aging" sequence="30"/>
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_quant_aging_list" model="ir.ui.view">
+        <field name="name">stock.quant.aging.list</field>
+        <field name="model">stock.quant</field>
+        <field name="arch" type="xml">
+            <list string="库龄明细" create="false" edit="false">
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="location_id"/>
+                <field name="quantity"/>
+                <field name="in_date"/>
+                <field name="age_days"/>
+                <field name="aging_bucket"/>
+                <field name="stock_value" sum="库存金额合计"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_quant_aging_pivot" model="ir.ui.view">
+        <field name="name">stock.quant.aging.pivot</field>
+        <field name="model">stock.quant</field>
+        <field name="arch" type="xml">
+            <pivot string="库龄分析" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="in_date" interval="month" type="col"/>
+                <field name="quantity" type="measure"/>
+                <field name="stock_value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stock_quant_aging_graph" model="ir.ui.view">
+        <field name="name">stock.quant.aging.graph</field>
+        <field name="model">stock.quant</field>
+        <field name="arch" type="xml">
+            <graph string="库存金额分布" type="bar" sample="1">
+                <field name="product_id"/>
+                <field name="stock_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_stock_quant_aging" model="ir.actions.act_window">
+        <field name="name">库龄分析</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="domain">[('quantity', '&gt;', 0)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">暂无库存</p>
+            <p>库龄按入库日期计算，用于识别呆滞库存与跌价风险。</p>
+        </field>
+    </record>
+</odoo>

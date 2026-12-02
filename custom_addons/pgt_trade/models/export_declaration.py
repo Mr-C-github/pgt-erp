@@ -1,0 +1,174 @@
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+
+class PgtExportDeclaration(models.Model):
+    """出口报关单 —— A / B 两条路线共用的同一份单据。
+
+    三单匹配 = ①收汇金额 ↔ 报关金额在容差内；②进项发票（购进成本）存在且不高于报关金额。
+    进项发票是计税依据，与出口售价本就不等，不参与「三者相等」的比较。
+    """
+
+    _name = 'pgt.export.declaration'
+    _description = '出口报关单'
+    _order = 'date desc, id desc'
+
+    name = fields.Char('报关单号', required=True, copy=False, default='/', index=True)
+    partner_id = fields.Many2one('res.partner', '外商 / 客户', required=True)
+    date = fields.Date('申报日期', default=fields.Date.context_today, required=True)
+    company_id = fields.Many2one('res.company', '公司', default=lambda self: self.env.company, required=True)
+    currency_id = fields.Many2one('res.currency', '结算币种', default=lambda self: self.env.company.currency_id, required=True)
+
+    # ---- 出账路径分支：这是两条路线唯一的开关 ----
+    route = fields.Selection([
+        ('a_self', 'A · 自营退税'),
+        ('b_agent', 'B · 综服代理'),
+    ], '退税路线', required=True, default='a_self', index=True)
+    agent_id = fields.Many2one('res.partner', '外贸综服 / 代理',
+                               help='仅 B 路线填写，申报与退税由该主体完成')
+
+    tolerance = fields.Float('匹配容差 %', default=1.0,
+                             help='三单金额互相差值在容差内视为匹配')
+
+    line_ids = fields.One2many('pgt.declaration.line', 'declaration_id', '报关明细')
+    input_invoice_ids = fields.One2many('pgt.input.invoice', 'declaration_id', '进项发票')
+    fx_receipt_ids = fields.One2many('pgt.fx.receipt', 'declaration_id', '收汇记录')
+
+    refund_ids = fields.One2many('pgt.tax.refund', 'declaration_id', '退税台账')
+    statement_ids = fields.One2many('pgt.agent.statement', 'declaration_id', '综服结算')
+
+    declaration_amount = fields.Monetary('报关金额', compute='_compute_amounts', store=True, currency_field='currency_id')
+    invoice_amount = fields.Monetary('进项发票金额', compute='_compute_amounts', store=True, currency_field='currency_id')
+    receipt_amount = fields.Monetary('收汇金额', compute='_compute_amounts', store=True, currency_field='currency_id')
+
+    match_state = fields.Selection([
+        ('missing', '单据不全'),
+        ('mismatch', '金额不匹配'),
+        ('matched', '三单匹配'),
+    ], '三单状态', compute='_compute_match_state', store=True)
+
+    @api.depends('line_ids.subtotal', 'input_invoice_ids.amount', 'fx_receipt_ids.amount_company')
+    def _compute_amounts(self):
+        # 三者单位不同：报关/收汇是出口额（应相等），进项发票是购进成本（本就不等）
+        for rec in self:
+            rec.declaration_amount = sum(rec.line_ids.mapped('subtotal'))
+            rec.invoice_amount = sum(rec.input_invoice_ids.mapped('amount'))
+            rec.receipt_amount = sum(rec.fx_receipt_ids.mapped('amount_company'))
+
+    @api.depends('declaration_amount', 'invoice_amount', 'receipt_amount', 'tolerance',
+                 'input_invoice_ids', 'fx_receipt_ids')
+    def _compute_match_state(self):
+        """三单匹配的两条独立判据（2026-12-02 修：原实现把三者当同一金额比，实际必错）。
+
+        1. 收汇金额 ↔ 报关金额：外汇是否全额收回，差额受容差约束。
+        2. 进项发票金额：这是购进成本，与出口售价本就不等，
+           只校验「有、且不高于报关金额」——成本高于售价说明台账录错了。
+        """
+        for rec in self:
+            if not rec.line_ids or not rec.input_invoice_ids or not rec.fx_receipt_ids:
+                rec.match_state = 'missing'
+                continue
+            if not rec.declaration_amount:
+                rec.match_state = 'mismatch'
+                continue
+            # 判据一：收汇 vs 报关
+            gap = abs(rec.declaration_amount - rec.receipt_amount)
+            if gap > rec.declaration_amount * rec.tolerance / 100.0:
+                rec.match_state = 'mismatch'
+                continue
+            # 判据二：进项发票必须存在且不高于报关金额
+            cost = sum(i.amount - i.tax_amount for i in rec.input_invoice_ids)
+            if cost <= 0 or cost > rec.declaration_amount:
+                rec.match_state = 'mismatch'
+                continue
+            rec.match_state = 'matched'
+
+    # ---- 分支出账动作 ----
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', '/') == '/':
+                vals['name'] = self.env['ir.sequence'].next_by_code('pgt.export.declaration') or '/'
+        return super().create(vals_list)
+
+    def action_create_refund(self):
+        """A 路线：按退税率表生成退税台账。"""
+        self.ensure_one()
+        if self.route != 'a_self':
+            raise UserError('只有「A · 自营退税」路线才能生成退税台账。')
+        if self.match_state != 'matched':
+            raise UserError('三单未匹配，不能计税。请先补齐报关、进项发票与收汇。')
+        return self.env['pgt.tax.refund'].create({'declaration_id': self.id})
+
+    def action_create_statement(self):
+        """B 路线：生成综服结算单。"""
+        self.ensure_one()
+        if self.route != 'b_agent':
+            raise UserError('只有「B · 综服代理」路线才能生成结算单。')
+        if not self.agent_id:
+            raise UserError('B 路线必须指定外贸综服。')
+        return self.env['pgt.agent.statement'].create({'declaration_id': self.id})
+
+
+class PgtDeclarationLine(models.Model):
+    _name = 'pgt.declaration.line'
+    _description = '报关明细'
+
+    declaration_id = fields.Many2one('pgt.export.declaration', '报关单', required=True, ondelete='cascade')
+    currency_id = fields.Many2one(related='declaration_id.currency_id', store=True)
+
+    product_name = fields.Char('品名', required=True)
+    hs_code = fields.Char('HS 编码 / 商品编码', required=True)
+    lot_ref = fields.Char('批次 / DateCode', help='同型号不同批次成本不同，必须记')
+    qty = fields.Float('数量', digits='Product Unit of Measure', default=1.0)
+    price_unit = fields.Monetary('单价', currency_field='currency_id')
+    subtotal = fields.Monetary('金额', compute='_compute_subtotal', store=True, currency_field='currency_id')
+
+    tax_rate = fields.Float('退税率 %', compute='_compute_tax_rate', store=True, digits=(5, 2))
+    refund_amount = fields.Monetary('应退税额(按售价估算)', compute='_compute_tax_rate', store=True, currency_field='currency_id',
+                                   help='仅作参考：出口金额 × 退税率。实际退税以进项发票购进金额为计税依据，见退税台账。')
+
+    @api.depends('qty', 'price_unit')
+    def _compute_subtotal(self):
+        for rec in self:
+            rec.subtotal = rec.qty * rec.price_unit
+
+    @api.depends('hs_code', 'subtotal', 'declaration_id.date')
+    def _compute_tax_rate(self):
+        rate_model = self.env['pgt.tax.rate']
+        for rec in self:
+            rate = rate_model.rate_for(rec.hs_code, rec.declaration_id.date)
+            rec.tax_rate = rate
+            rec.refund_amount = rec.subtotal * rate / 100.0
+
+
+class PgtInputInvoice(models.Model):
+    _name = 'pgt.input.invoice'
+    _description = '进项增值税专用发票'
+
+    declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
+    currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
+    number = fields.Char('发票号码', required=True)
+    date = fields.Date('开票日期', default=fields.Date.context_today)
+    supplier_id = fields.Many2one('res.partner', '供应商')
+    amount = fields.Monetary('价税合计', currency_field='currency_id')
+    tax_amount = fields.Monetary('进项税额', currency_field='currency_id')
+
+
+class PgtFxReceipt(models.Model):
+    _name = 'pgt.fx.receipt'
+    _description = '收汇记录'
+
+    declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
+    currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
+    date = fields.Date('收汇日期', default=fields.Date.context_today)
+    amount = fields.Monetary('原币金额', currency_field='currency_id', help='B 路线下这里是综服结汇给你的金额')
+    exchange_rate = fields.Float('汇率', default=1.0, digits=(16, 6))
+    amount_company = fields.Monetary('本位币金额', compute='_compute_amount_company', store=True,
+                                    currency_field='company_currency_id')
+    company_currency_id = fields.Many2one(related='declaration_id.company_id.currency_id')
+
+    @api.depends('amount', 'exchange_rate')
+    def _compute_amount_company(self):
+        for rec in self:
+            rec.amount_company = rec.amount * (rec.exchange_rate or 1.0)

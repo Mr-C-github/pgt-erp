@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_agent_statement_list" model="ir.ui.view">
+        <field name="name">pgt.agent.statement.list</field>
+        <field name="model">pgt.agent.statement</field>
+        <field name="arch" type="xml">
+            <list string="综服结算" decoration-danger="state == 'disputed'">
+                <field name="name"/>
+                <field name="declaration_id"/>
+                <field name="agent_id"/>
+                <field name="date"/>
+                <field name="export_amount" sum="出口额合计"/>
+                <field name="fee_rate"/>
+                <field name="fee_amount" sum="服务费合计"/>
+                <field name="expected_net" sum="应结合计"/>
+                <field name="received_amount" sum="实结合计"/>
+                <field name="diff_amount" sum="差额合计"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pgt_agent_statement_form" model="ir.ui.view">
+        <field name="name">pgt.agent.statement.form</field>
+        <field name="model">pgt.agent.statement</field>
+        <field name="arch" type="xml">
+            <form string="综服结算单">
+                <header>
+                    <button name="action_reconcile" type="object" string="对账" class="btn-primary"
+                            invisible="state == 'reconciled'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="declaration_id"/>
+                            <field name="agent_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="fee_rate"/>
+                            <field name="fee_amount"/>
+                            <field name="expected_net"/>
+                            <field name="received_amount"/>
+                            <field name="diff_amount" decoration-danger="abs(diff_amount) > 0.01"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="export_amount"/>
+                        <field name="currency_id" groups="base.group_multi_currency"/>
+                    </group>
+                    <field name="note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_agent_statement" model="ir.actions.act_window">
+        <field name="name">综服结算</field>
+        <field name="res_model">pgt.agent.statement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

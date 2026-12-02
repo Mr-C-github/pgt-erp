@@ -1,0 +1,21 @@
+[options]
+; Odoo 19.0 Community · 本地开发/评估环境
+db_host = 127.0.0.1
+db_port = 5432
+db_user = odoo
+db_password = <your-db-password>
+db_name = odoo_demo,pgt_erp
+
+addons_path = /path/to/Documents/odoo/addons,/path/to/Documents/odoo/odoo/addons,/path/to/Documents/odoo/custom_addons
+data_dir = /path/to/Documents/odoo-data
+
+http_port = 8069
+http_interface = 127.0.0.1
+list_db = True
+
+; 数据库管理器主密码（用于备份/恢复/新建库）
+admin_passwd = <your-master-password>
+
+; 日志
+logfile = /path/to/Documents/odoo-data/odoo.log
+log_level = info

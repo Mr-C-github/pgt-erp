@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pgt_tax_rate_user,pgt.tax.rate user,model_pgt_tax_rate,base.group_user,1,1,1,1
+access_pgt_export_declaration_user,pgt.export.declaration user,model_pgt_export_declaration,base.group_user,1,1,1,1
+access_pgt_declaration_line_user,pgt.declaration.line user,model_pgt_declaration_line,base.group_user,1,1,1,1
+access_pgt_input_invoice_user,pgt.input.invoice user,model_pgt_input_invoice,base.group_user,1,1,1,1
+access_pgt_fx_receipt_user,pgt.fx.receipt user,model_pgt_fx_receipt,base.group_user,1,1,1,1
+access_pgt_tax_refund_user,pgt.tax.refund user,model_pgt_tax_refund,base.group_user,1,1,1,1
+access_pgt_agent_statement_user,pgt.agent.statement user,model_pgt_agent_statement,base.group_user,1,1,1,1

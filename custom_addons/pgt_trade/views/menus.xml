@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pgt_trade_root" name="芯片贸易" sequence="75"/>
+
+    <menuitem id="menu_pgt_export" name="出口报关" parent="menu_pgt_trade_root" sequence="10"/>
+    <menuitem id="menu_pgt_declaration" name="报关单" parent="menu_pgt_export"
+              action="action_pgt_export_declaration" sequence="10"/>
+
+    <menuitem id="menu_pgt_tax" name="退税（A 自营）" parent="menu_pgt_trade_root" sequence="20"/>
+    <menuitem id="menu_pgt_refund" name="退税台账" parent="menu_pgt_tax"
+              action="action_pgt_tax_refund" sequence="10"/>
+    <menuitem id="menu_pgt_rate" name="退税率表" parent="menu_pgt_tax"
+              action="action_pgt_tax_rate" sequence="20"/>
+
+    <menuitem id="menu_pgt_agent" name="综服（B 代理）" parent="menu_pgt_trade_root" sequence="30"/>
+    <menuitem id="menu_pgt_statement" name="结算对账" parent="menu_pgt_agent"
+              action="action_pgt_agent_statement" sequence="10"/>
+</odoo>

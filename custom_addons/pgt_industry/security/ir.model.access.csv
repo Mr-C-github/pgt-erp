@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pgt_iqc_order_user,pgt.iqc.order user,model_pgt_iqc_order,base.group_user,1,1,1,1
+access_pgt_iqc_line_user,pgt.iqc.line user,model_pgt_iqc_line,base.group_user,1,1,1,1
+access_pgt_product_alternative_user,pgt.product.alternative user,model_pgt_product_alternative,base.group_user,1,1,1,1

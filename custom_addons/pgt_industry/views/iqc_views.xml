@@ -27,7 +27,10 @@
                             invisible="state not in ('draft','inspecting')"/>
                     <button name="action_fail" type="object" string="判定不合格" invisible="state not in ('draft','inspecting')"/>
                     <button name="action_return" type="object" string="退货" invisible="state != 'failed'"/>
-                    <button name="action_export_coa" type="object" string="导出 COA" invisible="state != 'passed'"/>
+                    <button name="action_export_coa_pdf" type="object" string="打印 COA PDF"
+                            invisible="state != 'passed'"/>
+                    <button name="action_export_coa" type="object" string="导出 COA CSV"
+                            invisible="state != 'passed'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,inspecting,passed,failed"/>
                 </header>
                 <sheet>

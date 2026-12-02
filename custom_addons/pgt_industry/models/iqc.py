@@ -34,6 +34,16 @@ class PgtIqcOrder(models.Model):
     pass_rate = fields.Float('合格率 %', compute='_compute_pass_rate')
     note = fields.Text('备注')
 
+    def action_export_coa_pdf(self):
+        """COA 的 PDF 版：客户要的是可直接转发的文件，CSV 只适合内部核对。"""
+        from odoo.addons.pgt_trade.report.pdf import pdf_attachment_action, render_coa_pdf
+
+        self.ensure_one()
+        if self.state != 'passed':
+            raise UserError('只有判定合格的质检单才能出 COA。')
+        return pdf_attachment_action(
+            self.env, 'COA-%s.pdf' % self.name, render_coa_pdf(self))
+
     def action_export_coa(self):
         """导出 COA（出货检验报告）CSV，随货发客户。"""
         import base64

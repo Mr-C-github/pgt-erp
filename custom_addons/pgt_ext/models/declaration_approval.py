@@ -19,6 +19,14 @@ class PgtExportDeclaration(models.Model):
     approved_date = fields.Datetime('复核时间', readonly=True, copy=False)
     approval_note = fields.Text('审批意见', copy=False)
 
+    def _check_approver(self):
+        """复核动作在 Python 层也要校验群组。
+
+        只靠视图 groups= 是假守卫：RPC 调用可绕过界面直接调方法。
+        """
+        if not self.env.user.has_group('pgt_ext.group_approver'):
+            raise UserError(_('只有「财务复核员」可以复核报关单。'))
+
     def action_submit(self):
         for rec in self:
             if rec.approval_state == 'approved':
@@ -32,6 +40,7 @@ class PgtExportDeclaration(models.Model):
             })
 
     def action_approve(self):
+        self._check_approver()
         for rec in self:
             if rec.approval_state != 'submitted':
                 raise UserError(_('只有「待复核」的报关单可以复核，当前为「%s」。')
@@ -43,12 +52,14 @@ class PgtExportDeclaration(models.Model):
             })
 
     def action_reject(self):
+        self._check_approver()
         for rec in self:
             if rec.approval_state != 'submitted':
                 raise UserError(_('只有「待复核」的报关单可以退回。'))
             rec.write({'approval_state': 'rejected', 'approved_by': self.env.user.id})
 
     def action_reset_approval(self):
+        self._check_approver()
         self.write({
             'approval_state': 'draft',
             'submitted_by': False, 'submitted_date': False,

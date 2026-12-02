@@ -20,6 +20,8 @@ class TestExt(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # 复核动作现在有 Python 层群组守卫，测试账号必须先拿到复核组
+        cls.env.user.group_ids = [(4, cls.env.ref("pgt_ext.group_approver").id)]
         cls.customer = cls.env["res.partner"].create({"name": "测试客户", "is_company": True})
         cls.env["pgt.tax.rate"].create({
             "code": "8542320090", "name": "集成电路", "rate": 13.0, "date_from": "2026-01-01",
@@ -68,6 +70,8 @@ class TestExt(TransactionCase):
             journal = self.env["account.journal"].create({
                 "name": "测试银行", "code": "TBNK", "type": "bank",
             })
+        before = self.env["account.bank.statement.line"].search_count(
+            [("journal_id", "=", journal.id)])
         payload = _csv_bytes(
             [["2026-06-01", "收到货款", "12500.00", "测试客户", "SN001"],
              ["2026-06-02", "支付运费", "-300.00", "", "SN002"]],
@@ -78,13 +82,13 @@ class TestExt(TransactionCase):
         })
         wizard.action_import()
         Line = self.env["account.bank.statement.line"]
-        self.assertEqual(Line.search_count([("journal_id", "=", journal.id)]), 2)
+        self.assertEqual(Line.search_count([("journal_id", "=", journal.id)]), before + 2)
         # 再导一次应全部跳过
         wizard2 = self.env["pgt.bank.import"].create({
             "journal_id": journal.id, "attachment": payload,
         })
         wizard2.action_import()
-        self.assertEqual(Line.search_count([("journal_id", "=", journal.id)]), 2)
+        self.assertEqual(Line.search_count([("journal_id", "=", journal.id)]), before + 2)
 
     def test_fx_rate_import_converts_central_parity(self):
         payload = _csv_bytes([["2020-01-02", "USD", "876.00"]], ["date", "currency", "central_rate"])

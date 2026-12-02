@@ -27,6 +27,7 @@
         <field name="arch" type="xml">
             <form string="综服结算单">
                 <header>
+                    <button name="action_print_pdf" type="object" string="打印结算单 PDF"/>
                     <button name="action_reconcile" type="object" string="对账" class="btn-primary"
                             invisible="state == 'reconciled'"/>
                     <field name="state" widget="statusbar"/>

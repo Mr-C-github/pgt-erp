@@ -43,7 +43,7 @@ class PgtExportDeclaration(models.Model):
 
     # 匹配必须换算到本位币再比：外币报关单的报关额与收汇额不在同一币种，
     # 直接相减恒判不匹配（2026-12-02 实测：1000 USD 对比 7200 CNY 即 mismatch）。
-    company_currency_id = fields.Many2one(related='company_id.currency_id')
+    company_currency_id = fields.Many2one(related='company_id.currency_id', string='本位币')
     declaration_amount_company = fields.Monetary('报关金额（本位币）', compute='_compute_amounts',
                                                  store=True, currency_field='company_currency_id')
     cost_amount_company = fields.Monetary('购进成本（本位币）', compute='_compute_amounts',
@@ -54,6 +54,53 @@ class PgtExportDeclaration(models.Model):
         ('mismatch', '金额不匹配'),
         ('matched', '三单匹配'),
     ], '三单状态', compute='_compute_match_state', store=True)
+
+    # ---- 单票利润（2026-12-02 加）：芯片贸易的决策指标，四张自研表都有数据后才能算 ----
+    refund_amount_company = fields.Monetary('退税收入（本位币）', compute='_compute_profit',
+                                            store=True, currency_field='company_currency_id')
+    agent_fee_company = fields.Monetary('综服服务费（本位币）', compute='_compute_profit',
+                                        store=True, currency_field='company_currency_id')
+    gross_profit_company = fields.Monetary('单票毛利（本位币）', compute='_compute_profit',
+                                           store=True, currency_field='company_currency_id')
+    margin_percent = fields.Float('毛利率 %', compute='_compute_profit', store=True, digits=(5, 2))
+    capital_days = fields.Integer('资金占用天数', compute='_compute_profit', store=True,
+                                  help='从最早一张进项发票到最后一笔收汇的天数，衡量垫资压力')
+
+    @api.depends('declaration_amount_company', 'cost_amount_company', 'currency_id', 'match_state',
+                 'refund_ids.refund_amount', 'statement_ids.fee_amount', 'statement_ids.date',
+                 'input_invoice_ids.date', 'fx_receipt_ids.date')
+    def _compute_profit(self):
+        """毛利 = 出口额 - 购进成本 + 退税收入 - 综服服务费。
+
+        四项口径必须一致地落在本位币上，否则 USD 单会把外汇当人民币加进去。
+        退税收入只统计已建账的台账；综服服务费按结算单日期汇率折算。
+        """
+        for rec in self:
+            if rec.match_state != 'matched':
+                # 单据不齐时算出来的毛利是噪声：缺成本会显示 99%，比不显示更危险。
+                rec.refund_amount_company = 0.0
+                rec.agent_fee_company = 0.0
+                rec.gross_profit_company = 0.0
+                rec.margin_percent = 0.0
+                rec.capital_days = 0
+                continue
+            refund = sum(rec.refund_ids.mapped('refund_amount'))
+            fee = sum(
+                rec.currency_id._convert(st.fee_amount, rec.company_currency_id,
+                                         rec.company_id, st.date or rec.date or fields.Date.context_today(rec))
+                for st in rec.statement_ids
+            )
+            rec.refund_amount_company = refund
+            rec.agent_fee_company = fee
+            revenue = rec.declaration_amount_company
+            rec.gross_profit_company = revenue - rec.cost_amount_company + refund - fee
+            rec.margin_percent = (rec.gross_profit_company / revenue * 100.0) if revenue else 0.0
+            invoice_dates = [d for d in rec.input_invoice_ids.mapped('date') if d]
+            receipt_dates = [d for d in rec.fx_receipt_ids.mapped('date') if d]
+            if invoice_dates and receipt_dates:
+                rec.capital_days = max((max(receipt_dates) - min(invoice_dates)).days, 0)
+            else:
+                rec.capital_days = 0
 
     @api.depends('line_ids.subtotal', 'input_invoice_ids.amount', 'fx_receipt_ids.amount_company',
                  'currency_id', 'date')
@@ -160,7 +207,8 @@ class PgtInputInvoice(models.Model):
     _description = '进项增值税专用发票'
 
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
-    company_currency_id = fields.Many2one(related='declaration_id.company_currency_id', store=True)
+    company_currency_id = fields.Many2one(related='declaration_id.company_currency_id',
+                                          store=True, string='本位币')
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
     number = fields.Char('发票号码', required=True)
     date = fields.Date('开票日期', default=fields.Date.context_today)
@@ -199,7 +247,8 @@ class PgtFxReceipt(models.Model):
     exchange_rate = fields.Float('汇率', default=1.0, digits=(16, 6))
     amount_company = fields.Monetary('本位币金额', compute='_compute_amount_company', store=True,
                                     currency_field='company_currency_id')
-    company_currency_id = fields.Many2one(related='declaration_id.company_id.currency_id')
+    company_currency_id = fields.Many2one(related='declaration_id.company_id.currency_id',
+                                          string='本位币')
 
     @api.depends('amount', 'exchange_rate')
     def _compute_amount_company(self):

@@ -1,1 +1,3 @@
 from . import test_ext
+from . import test_permission
+from . import test_opening

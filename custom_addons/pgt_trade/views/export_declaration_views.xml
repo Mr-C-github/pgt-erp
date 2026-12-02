@@ -15,6 +15,9 @@
                 <field name="invoice_amount" optional="show"/>
                 <field name="receipt_amount" optional="show"/>
                 <field name="match_state" widget="badge"/>
+                <field name="gross_profit_company" sum="毛利合计" optional="show"/>
+                <field name="margin_percent" optional="hide"/>
+                <field name="capital_days" optional="hide"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
@@ -26,6 +29,7 @@
         <field name="arch" type="xml">
             <form string="出口报关单">
                 <header>
+                    <button name="action_print_pdf" type="object" string="打印报关单 PDF"/>
                     <button name="action_create_refund" type="object" string="生成退税台账"
                             class="btn-primary" invisible="route != 'a_self'"/>
                     <button name="action_create_statement" type="object" string="生成综服结算单"
@@ -93,9 +97,33 @@
                                     <field name="invoice_amount"/>
                                     <field name="receipt_amount"/>
                                 </group>
+                                <group>
+                                    <field name="declaration_amount_company"/>
+                                    <field name="cost_amount_company"/>
+                                </group>
                             </group>
                             <div class="text-muted">
                                 三者差值均在「匹配容差」内才算三单匹配；未匹配不可计税、不可对账。
+                                外币单的匹配一律按本位币折算后比较。
+                            </div>
+                        </page>
+                        <page string="单票利润" name="profit">
+                            <group>
+                                <group string="收入与成本">
+                                    <field name="declaration_amount_company"/>
+                                    <field name="cost_amount_company"/>
+                                    <field name="refund_amount_company"/>
+                                    <field name="agent_fee_company"/>
+                                </group>
+                                <group string="利润">
+                                    <field name="gross_profit_company"/>
+                                    <field name="margin_percent"/>
+                                    <field name="capital_days"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                毛利 = 出口额 − 购进成本 + 退税收入 − 综服服务费（全部本位币）。
+                                资金占用天数 = 最早进项发票日 → 最晚收汇日。
                             </div>
                         </page>
                     </notebook>
@@ -104,9 +132,45 @@
         </field>
     </record>
 
+    <record id="view_pgt_export_declaration_profit_pivot" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.profit.pivot</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="arch" type="xml">
+            <pivot string="单票利润" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="route" type="col"/>
+                <field name="declaration_amount_company" type="measure" sum="出口额"/>
+                <field name="cost_amount_company" type="measure" sum="购进成本"/>
+                <field name="refund_amount_company" type="measure" sum="退税收入"/>
+                <field name="gross_profit_company" type="measure" sum="毛利"/>
+                <field name="margin_percent" type="measure" avg="平均毛利率"/>
+                <field name="capital_days" type="measure" avg="平均资金占用"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_pgt_export_declaration_profit_graph" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.profit.graph</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="arch" type="xml">
+            <graph string="单票毛利" type="bar" sample="1">
+                <field name="date" interval="month" type="row"/>
+                <field name="gross_profit_company" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
     <record id="action_pgt_export_declaration" model="ir.actions.act_window">
         <field name="name">出口报关单</field>
         <field name="res_model">pgt.export.declaration</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_pgt_profit" model="ir.actions.act_window">
+        <field name="name">单票利润</field>
+        <field name="res_model">pgt.export.declaration</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'search_default_group_partner': 1}</field>
+        <field name="domain">[('declaration_amount_company','&gt;',0)]</field>
     </record>
 </odoo>

@@ -17,4 +17,6 @@
               action="action_pgt_bank_import" sequence="50"/>
     <menuitem id="menu_pgt_fx_rate_import" name="导入汇率中间价" parent="menu_pgt_ext_root"
               action="action_pgt_fx_rate_import" sequence="60"/>
+    <menuitem id="menu_pgt_opening_import" name="期初数据导入" parent="menu_pgt_ext_root"
+              action="action_pgt_opening_import" sequence="70"/>
 </odoo>

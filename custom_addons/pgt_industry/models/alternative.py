@@ -28,10 +28,9 @@ class PgtProductAlternative(models.Model):
                               help='数字越小越优先推荐')
     note = fields.Text('说明')
 
-    _sql_constraints = [
-        ('unique_pair', 'unique(product_tmpl_id, alternative_tmpl_id)',
-         '同一对替代关系只能存在一条记录。'),
-    ]
+    _unique_pair = models.Constraint(
+        'unique (product_tmpl_id, alternative_tmpl_id)',
+        '同一对替代关系只能存在一条记录。')
 
     @api.constrains('product_tmpl_id', 'alternative_tmpl_id')
     def _check_not_self(self):

@@ -65,6 +65,12 @@
 | T24 | 上线自检脚本 | 无上线前检查清单 | 一条命令给出 BLOCKER/WARN | 已完成 |
 | T25 | 数据量压力抽样 | 单量 1–9，无性能结论 | 1000 单灌入 0.4s，80 行列表 <1ms | 已完成 |
 
+| T26 | 单票利润看板：毛利 / 毛利率 / 资金占用天数，pivot + 月度柱图 | 四张自研表齐全却无决策指标 | 匹配前不显示毛利，A/B 路线口径各自正确 | 已完成 |
+| T27 | 期初数据导入：往来单位 / 产品 / 期初库存 / 未结应收应付 | 上线首日只能手敲 Excel | 四类均可导入，重复行跳过 | 已完成 |
+| T28 | 中文 PDF：报关单、综服结算单、COA（reportlab + Arial Unicode） | 无 wkhtmltopdf，QWeb PDF 不可用；中文会成方块 | PDF 页内中文正常、含利润与明细 | 已完成 |
+| T29 | 权限负向验证：复核动作加 Python 层群组守卫 | 只靠视图 groups 隐藏按钮，RPC 可绕过 | 业务员调用复核/退税被 UserError 拦住 | 已完成 |
+| T30 | 五表实操贯通：档案 / 银行流水 / 数电票 / 回执 / 资产 | 五张表全 0 条，功能未经真实流程验证 | 各表有数据，资产计提 19 期并过账 | 已完成 |
+
 ## 外部依赖（需对方开通，不算系统缺口）
 
 | 项 | 现状 | 开通后动作 |
@@ -83,6 +89,8 @@
 | 邮件收件槽 | `local.odoo-smtp`（127.0.0.1:1025），邮件落 `odoo-data/mailbox/` |
 | 每日备份 | `local.odoo-backup`（02:30），产物在 `odoo-backups/` |
 | HTTPS 入口 | https://127.0.0.1:8443（自签，`local.odoo-https`） |
+| 期初导入 | 芯片贸易 → 单证与本地化 → 期初数据导入 |
+| 单票利润 | 芯片贸易 → 出口报关 → 单票利润 |
 | 上线自检 | `odoo-venv/bin/python deploy/production-check.py` |
 | 恢复演练 | `deploy/restore-drill.sh` |
 | 菜单中文重放 | `odoo-venv/bin/python deploy/i18n/apply_menu_overrides.py` |

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_opening_import_form" model="ir.ui.view">
+        <field name="name">pgt.opening.import.form</field>
+        <field name="model">pgt.opening.import</field>
+        <field name="arch" type="xml">
+            <form string="期初数据导入">
+                <group>
+                    <group>
+                        <field name="data_type"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="attachment" filename="filename" widget="binary"/>
+                    </group>
+                    <group invisible="data_type != 'stock'">
+                        <field name="location_id" required="data_type == 'stock'"/>
+                    </group>
+                    <group invisible="data_type != 'ar_ap'">
+                        <field name="journal_id" required="data_type == 'ar_ap'"/>
+                        <field name="receivable_account_id" required="data_type == 'ar_ap'"/>
+                        <field name="payable_account_id" required="data_type == 'ar_ap'"/>
+                        <field name="counterpart_account_id" required="data_type == 'ar_ap'"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    <p>往来单位列：名称、类型（客户/供应商/两者）、税号、电话、邮箱、地址。</p>
+                    <p>产品列：名称、编码、售价、成本、类型（商品/服务）、HS编码。</p>
+                    <p>期初库存列：编码、数量、成本、库位。</p>
+                    <p>未结应收应付列：往来单位、方向（应收/应付）、金额、到期日、摘要。</p>
+                    重复的行会跳过，不会产生重复档案。
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="true">导入</button>
+                    <button special="cancel" string="true">取消</button>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_opening_import" model="ir.actions.act_window">
+        <field name="name">期初数据导入</field>
+        <field name="res_model">pgt.opening.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

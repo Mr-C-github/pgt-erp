@@ -24,6 +24,7 @@
         'views/fx_rate_views.xml',
         'views/cn_invoice_views.xml',
         'views/customs_receipt_views.xml',
+        'views/opening_import_views.xml',
         'views/approval_views.xml',
         'views/menus.xml',
     ],

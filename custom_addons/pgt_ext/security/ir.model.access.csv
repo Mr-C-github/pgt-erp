@@ -6,3 +6,5 @@ access_pgt_bank_import,pgt.bank.import,model_pgt_bank_import,base.group_user,1,1
 access_pgt_fx_rate_import,pgt.fx.rate.import,model_pgt_fx_rate_import,base.group_user,1,1,1,1
 access_pgt_customs_import,pgt.customs.import,model_pgt_customs_import,base.group_user,1,1,1,1
 access_pgt_opening_import,pgt.opening.import,model_pgt_opening_import,base.group_user,1,1,1,1
+access_pgt_audit_log_read,pgt.audit.log,model_pgt_audit_log,pgt_ext.group_approver,1,0,0,0
+access_pgt_audit_log_system,pgt.audit.log,model_pgt_audit_log,base.group_system,1,0,0,0

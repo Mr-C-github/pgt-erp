@@ -206,6 +206,7 @@ class PgtInputInvoice(models.Model):
     _name = 'pgt.input.invoice'
     _description = '进项增值税专用发票'
 
+    company_id = fields.Many2one(related='declaration_id.company_id', store=True, index=True, string='公司')
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
     company_currency_id = fields.Many2one(related='declaration_id.company_currency_id',
                                           store=True, string='本位币')
@@ -240,6 +241,7 @@ class PgtFxReceipt(models.Model):
     _name = 'pgt.fx.receipt'
     _description = '收汇记录'
 
+    company_id = fields.Many2one(related='declaration_id.company_id', store=True, index=True, string='公司')
     declaration_id = fields.Many2one('pgt.export.declaration', '报关单', ondelete='cascade')
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
     date = fields.Date('收汇日期', default=fields.Date.context_today)

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        多主体隔离：Odoo 不会为自定义模型自动生成多公司规则，
+        没这几条时香港主体能看见境内主体的全部单证（实测 6/6 全见）。
+        company_id 为空的历史行仍然放行，避免升级后老单据凭空消失。
+    -->
+    <record id="rule_pgt_declaration_company" model="ir.rule">
+        <field name="name">报关单：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_export_declaration"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_fx_receipt_company" model="ir.rule">
+        <field name="name">结汇水单：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_fx_receipt"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_input_invoice_company" model="ir.rule">
+        <field name="name">进项发票：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_input_invoice"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_tax_refund_company" model="ir.rule">
+        <field name="name">退税台账：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_tax_refund"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pgt_agent_statement_company" model="ir.rule">
+        <field name="name">综服结算单：按主体隔离</field>
+        <field name="model_id" ref="model_pgt_agent_statement"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+</odoo>

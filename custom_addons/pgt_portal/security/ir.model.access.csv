@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pgt_declaration_portal,pgt.export.declaration portal,pgt_trade.model_pgt_export_declaration,base.group_portal,1,0,0,0
+access_pgt_decl_line_portal,pgt.declaration.line portal,pgt_trade.model_pgt_declaration_line,base.group_portal,1,0,0,0
+access_pgt_input_invoice_portal,pgt.input.invoice portal,pgt_trade.model_pgt_input_invoice,base.group_portal,1,0,0,0
+access_pgt_fx_receipt_portal,pgt.fx.receipt portal,pgt_trade.model_pgt_fx_receipt,base.group_portal,1,0,0,0
+access_pgt_cn_invoice_portal,pgt.cn.invoice portal,pgt_ext.model_pgt_cn_invoice,base.group_portal,1,0,0,0

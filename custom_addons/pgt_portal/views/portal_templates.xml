@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 门户首页卡片 -->
+    <template id="portal_my_home_declaration" name="门户：报关单与数电票"
+              inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">出口报关单</t>
+                <t t-set="url" t-value="'/my/declarations'"/>
+                <t t-set="text">查看报关进度、下载报关单</t>
+                <t t-set="placeholder_count" t-value="'declaration_count'"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">数电发票</t>
+                <t t-set="url" t-value="'/my/tax-invoices'"/>
+                <t t-set="text">查看已开具的数电票</t>
+                <t t-set="placeholder_count" t-value="'tax_invoice_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumb_declaration" name="门户面包屑：报关单"
+              inherit_id="portal.portal_breadcrumbs" priority="30">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'declaration'" class="breadcrumb-item active">出口报关单</li>
+            <li t-elif="page_name == 'tax_invoice'" class="breadcrumb-item active">数电发票</li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_declarations" name="我的报关单">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">出口报关单</t>
+            </t>
+            <div t-if="not declarations" class="alert alert-warning" role="alert">
+                目前没有关联到您账户的报关单。
+            </div>
+            <t t-if="declarations" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>报关单号</th>
+                        <th>申报日期</th>
+                        <th>路线</th>
+                        <th class="text-end">报关金额</th>
+                        <th class="text-center">状态</th>
+                        <th class="text-end">操作</th>
+                    </tr>
+                </thead>
+                <t t-foreach="declarations" t-as="declaration">
+                    <tr>
+                        <td><a t-att-href="declaration.get_portal_url()">
+                            <t t-out="declaration.name"/></a></td>
+                        <td><span t-field="declaration.date"/></td>
+                        <td><span t-out="dict(declaration._fields['route'].selection).get(declaration.route)"/></td>
+                        <td class="text-end">
+                            <span t-field="declaration.declaration_amount"
+                                  t-options="{'widget': 'monetary', 'display_currency': declaration.currency_id}"/>
+                        </td>
+                        <td class="text-center">
+                            <span t-attf-class="badge rounded-pill #{'text-bg-success' if declaration.match_state == 'matched' else 'text-bg-warning'}">
+                                <t t-out="dict(declaration._fields['match_state'].selection).get(declaration.match_state)"/>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a t-attf-href="/my/declarations/#{declaration.id}/pdf" class="btn btn-sm btn-link">
+                                <i class="fa fa-download"/> 下载 PDF
+                            </a>
+                        </td>
+                    </tr>
+                </t>
+            </t>
+            <div t-if="pager" class="mt-3">
+                <t t-call="portal.pager">
+                    <t t-set="pager" t-value="pager"/>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_declaration_detail" name="报关单详情">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <div class="row">
+                <div class="col-lg-8">
+                    <h3 class="mb-3">
+                        <t t-out="declaration.name"/>
+                        <a t-attf-href="/my/declarations/#{declaration.id}/pdf"
+                           class="btn btn-primary btn-sm ms-2">
+                            <i class="fa fa-download"/> 下载 PDF
+                        </a>
+                    </h3>
+                    <table class="table table-sm">
+                        <tr><th style="width:30%">申报日期</th><td><span t-field="declaration.date"/></td></tr>
+                        <tr><th>退税路线</th>
+                            <td><span t-out="dict(declaration._fields['route'].selection).get(declaration.route)"/></td></tr>
+                        <tr><th>结算币种</th><td><span t-field="declaration.currency_id"/></td></tr>
+                        <tr><th>报关金额</th>
+                            <td><span t-field="declaration.declaration_amount"
+                                      t-options="{'widget': 'monetary', 'display_currency': declaration.currency_id}"/></td></tr>
+                        <tr><th>单据状态</th>
+                            <td><span t-out="dict(declaration._fields['match_state'].selection).get(declaration.match_state)"/></td></tr>
+                    </table>
+
+                    <h4 class="mt-4">报关明细</h4>
+                    <table class="table table-sm">
+                        <thead><tr class="active">
+                            <th>品名</th><th>HS 编码</th><th>批次</th>
+                            <th class="text-end">数量</th><th class="text-end">单价</th>
+                            <th class="text-end">小计</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="lines" t-as="line">
+                                <td><span t-out="line.product_name"/></td>
+                                <td><span t-out="line.hs_code"/></td>
+                                <td><span t-out="line.lot_ref or '—'"/></td>
+                                <td class="text-end"><span t-out="line.qty"/></td>
+                                <td class="text-end">
+                                    <span t-field="line.price_unit"
+                                          t-options="{'widget': 'monetary', 'display_currency': declaration.currency_id}"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.subtotal"
+                                          t-options="{'widget': 'monetary', 'display_currency': declaration.currency_id}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h4 class="mt-4">收汇记录</h4>
+                    <table t-if="receipts" class="table table-sm">
+                        <thead><tr class="active">
+                            <th>收汇日期</th><th class="text-end">原币金额</th><th class="text-end">汇率</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="receipts" t-as="receipt">
+                                <td><span t-field="receipt.date"/></td>
+                                <td class="text-end">
+                                    <span t-field="receipt.amount"
+                                          t-options="{'widget': 'monetary', 'display_currency': receipt.currency_id}"/>
+                                </td>
+                                <td class="text-end"><span t-out="'%.6f' % (receipt.exchange_rate or 1.0)"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-else="" class="text-muted">暂无收汇记录。</div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">对账提示</h5>
+                        报关金额与收汇金额的差额在容差内即视为「三单匹配」。
+                        如需核对进项发票明细，请联系业务员。
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_tax_invoices" name="我的数电发票">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <h3 class="mb-3">数电发票</h3>
+            <div t-if="not invoices" class="alert alert-warning" role="alert">
+                暂无已开具的数电发票。
+            </div>
+            <table t-if="invoices" class="table table-sm">
+                <thead><tr class="active">
+                    <th>流水号</th><th>发票号码</th><th>开票日期</th>
+                    <th class="text-end">价税合计</th><th>票种</th>
+                </tr></thead>
+                <tbody>
+                    <tr t-foreach="invoices" t-as="invoice">
+                        <td><span t-out="invoice.name"/></td>
+                        <td><span t-out="invoice.invoice_no or '—'"/></td>
+                        <td><span t-field="invoice.issue_date"/></td>
+                        <td class="text-end">
+                            <span t-field="invoice.total_amount"
+                                  t-options="{'widget': 'monetary', 'display_currency': invoice.currency_id}"/>
+                        </td>
+                        <td><span t-out="dict(invoice._fields['invoice_type'].selection).get(invoice.invoice_type)"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+    </template>
+</odoo>

@@ -26,6 +26,7 @@
         'views/customs_receipt_views.xml',
         'views/opening_import_views.xml',
         'views/approval_views.xml',
+        'views/audit_log_views.xml',
         'views/menus.xml',
     ],
     'installable': True,

@@ -5,6 +5,8 @@
     <menuitem id="menu_pgt_export" name="出口报关" parent="menu_pgt_trade_root" sequence="10"/>
     <menuitem id="menu_pgt_declaration" name="报关单" parent="menu_pgt_export"
               action="action_pgt_export_declaration" sequence="10"/>
+    <menuitem id="menu_pgt_declaration_import" name="导入报关单" parent="menu_pgt_export"
+              action="action_pgt_declaration_import" sequence="20"/>
 
     <menuitem id="menu_pgt_tax" name="退税（A 自营）" parent="menu_pgt_trade_root" sequence="20"/>
     <menuitem id="menu_pgt_refund" name="退税台账" parent="menu_pgt_tax"

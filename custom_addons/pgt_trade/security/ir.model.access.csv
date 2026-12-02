@@ -6,3 +6,4 @@ access_pgt_input_invoice_user,pgt.input.invoice user,model_pgt_input_invoice,bas
 access_pgt_fx_receipt_user,pgt.fx.receipt user,model_pgt_fx_receipt,base.group_user,1,1,1,1
 access_pgt_tax_refund_user,pgt.tax.refund user,model_pgt_tax_refund,base.group_user,1,1,1,1
 access_pgt_agent_statement_user,pgt.agent.statement user,model_pgt_agent_statement,base.group_user,1,1,1,1
+access_pgt_declaration_import_user,pgt.declaration.import user,model_pgt_declaration_import,base.group_user,1,1,1,1

@@ -63,6 +63,17 @@ class PgtAgentStatement(models.Model):
                 raise UserError('先录入综服实结金额再对账。')
             tolerance = rec.declaration_id.tolerance or 0.0
             if rec.export_amount and abs(rec.diff_amount) / rec.export_amount * 100.0 > tolerance:
+                # 不抛异常：异常会让事务回滚，"已标记为有争议"就成了一句空话。
                 rec.state = 'disputed'
-                raise UserError('差额超出容差 %.2f%%，已标记为有争议。' % tolerance)
+                return {
+                    'type': 'ir.actions.client',
+                    'tag': 'display_notification',
+                    'params': {
+                        'title': '差额超容差',
+                        'message': '差额 %.2f 超出容差 %.2f%%，已标记为「有争议」。' % (
+                            rec.diff_amount, tolerance),
+                        'type': 'warning',
+                        'sticky': False,
+                    },
+                }
             rec.state = 'reconciled'

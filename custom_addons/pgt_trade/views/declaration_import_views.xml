@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_pgt_declaration_import_form" model="ir.ui.view">
+        <field name="name">pgt.declaration.import.form</field>
+        <field name="model">pgt.declaration.import</field>
+        <field name="arch" type="xml">
+            <form string="导入报关单">
+                <group>
+                    <field name="csv_file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="delimiter"/>
+                    <field name="route"/>
+                    <field name="agent_id" invisible="route != 'b_agent'"/>
+                    <field name="partner_id"/>
+                </group>
+                <div class="alert alert-info" role="status">
+                    列名必须是：报关单号、申报日期、品名、HS编码、数量、单价、批次（可选）。
+                    同一报关单号的多行会合并成一张报关单。
+                </div>
+                <field name="result_note" invisible="not done"/>
+                <footer>
+                    <button name="action_import" type="object" string="导入" class="btn-primary"/>
+                    <button special="cancel" string="取消" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pgt_declaration_import" model="ir.actions.act_window">
+        <field name="name">导入报关单</field>
+        <field name="res_model">pgt.declaration.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

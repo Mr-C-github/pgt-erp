@@ -17,9 +17,18 @@ REMOVE = {
 }
 
 REQUIRE = {
-    "pgt": ["account.group_account_manager", "stock.group_stock_manager"],
+    "pgt": ["account.group_account_manager", "stock.group_stock_manager",
+            "pgt_trade.group_trade_manager"],
     "finance": ["pgt_ext.group_approver", "account.group_account_invoice"],
+    "trade": ["pgt_trade.group_declaration_user"],
     "warehouse": ["stock.group_stock_user"],
+}
+
+# 明确不该有的组：给了就等于让「录入」与「复核」落在同一个人身上
+FORBID = {
+    "finance": ["pgt_trade.group_declaration_user", "pgt_trade.group_trade_manager"],
+    "warehouse": ["pgt_trade.group_declaration_user", "pgt_trade.group_trade_manager"],
+    "trade": ["pgt_ext.group_approver"],
 }
 
 
@@ -62,6 +71,21 @@ for login, xmlids in REQUIRE.items():
         changed += 1
     else:
         print("SKIP %s 已具备所需组" % login)
+
+for login, xmlids in FORBID.items():
+    u = get_user(login)
+    if not u:
+        continue
+    drop = env["res.groups"]
+    for xid in xmlids:
+        g = env.ref(xid, raise_if_not_found=False)
+        if g and g in u.all_group_ids:
+            drop |= g
+    if drop:
+        u.write({"group_ids": [(3, g.id) for g in drop]})
+        print("OK   %s 收回 %s（避免自录自审）" % (
+            login, ", ".join(drop.mapped("name"))))
+        changed += 1
 
 if changed:
     env.cr.commit()

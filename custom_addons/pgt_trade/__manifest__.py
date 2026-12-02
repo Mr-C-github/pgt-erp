@@ -13,6 +13,7 @@ B · 综服代理 -> 生成综服结算单，按费率扣服务费并与实收�
 """,
     'depends': ['base', 'account', 'sale', 'purchase'],
     'data': [
+        'security/groups.xml',
         'security/ir.model.access.csv',
         'security/multi_company.xml',
         'data/ir_sequence.xml',

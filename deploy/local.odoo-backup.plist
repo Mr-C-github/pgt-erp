@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.odoo-backup</string>
+
+    <!--
+        入口必须是 ~/Documents 内的 python，不能是 /bin/sh：
+        macOS TCC 拒绝以 /bin/sh 为可执行文件的 launchd 任务访问 ~/Documents，
+        表现为日志一行 `Operation not permitted` + 退出码 126，
+        而产物目录里仍有旧归档，看起来「有备份」。详见 deploy/backup_launch.py。
+    -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/carrey/Documents/odoo-venv/bin/python</string>
+        <string>/Users/carrey/Documents/odoo/deploy/backup_launch.py</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/carrey/.local/pgsql/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>2</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/carrey/Documents/odoo-data/backup.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/carrey/Documents/odoo-data/backup.log</string>
+</dict>
+</plist>

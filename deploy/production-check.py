@@ -7,7 +7,9 @@
 
 import datetime
 import os
+import re
 import socket
+import subprocess
 import sys
 
 import psycopg2
@@ -50,7 +52,7 @@ def main():
     users = one("select count(*) from res_users where active and share = false")
     add("PASS" if users >= 4 else "WARN", "内部账号", "%s 个" % users)
 
-    # 4. 备份新鲜度（26 小时）
+    # 4. 备份：产物新鲜 + 定时任务真的在跑（只看产物会漏掉「每天静默失败」）
     newest = None
     if os.path.isdir(BACKUP_DIR):
         stamps = sorted(
@@ -64,6 +66,37 @@ def main():
     else:
         age_h = (datetime.datetime.now().timestamp() - newest) / 3600.0
         add("PASS" if age_h < 26 else "BLOCKER", "备份", "最近一次 %.1f 小时前" % age_h)
+
+    # 4b. 定时任务的退出码：2026-12-03 实测踩到，产物是手跑出来的，launchd 每天
+    # 报 "Operation not permitted"（macOS 不授权 launchd 读 ~/Documents），
+    # 只查文件时间会给出假 PASS。因此再看退出码与日志尾部的权限错误。
+    job = "local.odoo-backup"
+    try:
+        out = subprocess.run(
+            ["launchctl", "print", "gui/%d/%s" % (os.getuid(), job)],
+            capture_output=True, text=True, timeout=5,
+        )
+        match = re.search(r"last exit code = (\d+)", out.stdout or "")
+        if not match:
+            add("WARN", "备份任务", "读不到 %s 的退出码" % job)
+        elif match.group(1) == "0":
+            add("PASS", "备份任务", "%s 上次退出码 0" % job)
+        else:
+            add("BLOCKER", "备份任务",
+                "%s 上次退出码 %s（产物可能是手跑的，定时任务没在备）" % (job, match.group(1)))
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        add("WARN", "备份任务", "非 macOS 或 launchctl 不可用，跳过退出码检查")
+
+    log_path = os.path.join(DATA_DIR, "backup.log")
+    if os.path.exists(log_path):
+        with open(log_path, encoding="utf-8", errors="ignore") as fh:
+            lines = [line for line in fh.readlines() if line.strip()]
+        last_ok = max((i for i, line in enumerate(lines) if "备份完成" in line), default=-1)
+        last_denied = max((i for i, line in enumerate(lines)
+                           if "Operation not permitted" in line), default=-1)
+        # 只看「最后一次失败是否晚于最后一次成功」：历史里的旧报错不该一直挂着
+        if last_denied > last_ok:
+            add("BLOCKER", "备份日志", "最近一次写入是权限拒绝（macOS 未授权访问 ~/Documents）")
 
     # 5. 附件目录
     filestore = os.path.join(DATA_DIR, "filestore", DB)

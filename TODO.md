@@ -76,6 +76,7 @@
 | T55 | 角色验收扩到 44 条 | 新守卫没有断言，改坏不会被发现 | 44/44 通过，全量用例 87 个 | 已完成 |
 | T47 | 内部购销补实物闭环：货物明细 + 两段调拨 | 只出票不动库存，票货脱节 | WH 150→100 / HK 0→50，两段调拨均 done，批次按公司同名映射 | 已完成 |
 
+| T71 | 定时备份每天静默失败（macOS TCC） | `local.odoo-backup` 退出码 126，日志 `Operation not permitted`：launchd 以 /bin/sh 为可执行文件时无权读 ~/Documents。自检只查产物时间，因此一直显示 PASS（产物是手跑出来的） | 入口改为 `odoo-venv/bin/python deploy/backup_launch.py`；实测 python 及其子进程可读 Documents，trigger 后退出码 0 并产出新归档；自检补「退出码 + 日志失败晚于成功」两项判据 | 已完成 |
 | T68 | 接口账号口令轮换，明文移出仓库 | TODO.md 里写死 `api` 口令，而仓库有 GitHub 远端（21 个提交未推）——一旦推送即等于公开 | 旧口令 `web/session/authenticate` 已返回失败、新口令成功；TODO.md 只留「口令不入库」 | 已完成 |
 | T69 | 报关单自动生成会计凭证（收入 / 成本 / 退税） | `pgt_trade` 原本完全不读写 `account.move`，台账与总账两套靠人工对齐 | 审核即入账：2 张凭证（应收/收入、成本/应付），退税到账补第 3 张；幂等、已入账禁止撤审/删除、缺科目直接报错不静默跳过；境内建退税科目、香港留空；5 个新用例，全量 92 通过 | 已完成 |
 | T70 | SMTP 通道：先验再切，凭据不入库 | 原 `smtp_setup.py` 直接写库，写错就让生产静默发不出信；凭据只能走环境变量 | 凭据读 `~/.pgt-erp-secrets/mail.env`；切换前跑 `test_smtp_connection()`（握手+MAIL/RCPT/DATA 不投递），验不通回滚；验通才归档本地收件槽并写默认发件人；`SMTP_TEST_TO` 可发真实测试信 | 已完成 |

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_export_declaration_form_voucher" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.form.voucher</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="inherit_id" ref="pgt_trade.view_pgt_export_declaration_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div name="button_box">
+                    <button name="action_view_vouchers" type="object" class="oe_stat_button"
+                            icon="fa-book" invisible="voucher_state != 'posted'"
+                            help="查看审核时自动生成的收入 / 成本凭证">
+                        <field name="voucher_state" widget="statinfo" string="凭证"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pgt_export_declaration_list_voucher" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.list.voucher</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="inherit_id" ref="pgt_trade.view_pgt_export_declaration_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='match_state']" position="after">
+                <field name="voucher_state" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

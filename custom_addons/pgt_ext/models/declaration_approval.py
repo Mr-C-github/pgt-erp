@@ -51,6 +51,9 @@ class PgtExportDeclaration(models.Model):
                 'approved_by': self.env.user.id,
                 'approved_date': fields.Datetime.now(),
             })
+            # 审核即入账：收入 / 成本两张凭证由系统生成（见 pgt_trade/models/export_voucher.py）。
+            # 缺科目就直接抛错，不允许出现「已复核但账上没钱」的中间态。
+            rec._create_trade_vouchers()
 
     def action_reject(self):
         self._check_approver()
@@ -61,6 +64,8 @@ class PgtExportDeclaration(models.Model):
 
     def action_reset_approval(self):
         self._check_approver()
+        # 已入账就不能退回：审批状态与总账必须同步（守卫在 pgt_trade/export_voucher.py）
+        self._pgt_check_no_posted_vouchers()
         self.write({
             'approval_state': 'draft',
             'submitted_by': False, 'submitted_date': False,

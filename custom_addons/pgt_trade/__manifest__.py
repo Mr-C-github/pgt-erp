@@ -21,6 +21,7 @@ B · 综服代理 -> 生成综服结算单，按费率扣服务费并与实收�
         'views/export_declaration_views.xml',
         'views/refund_views.xml',
         'views/agent_statement_views.xml',
+        'views/voucher_views.xml',
         'views/declaration_import_views.xml',
         'views/menus.xml',
     ],

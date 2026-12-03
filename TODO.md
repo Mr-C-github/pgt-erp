@@ -84,7 +84,7 @@
 
 | 项 | 现状 | 开通后动作 |
 | --- | --- | --- |
-| 真实 SMTP 凭据 | 仍指向本地收件槽，自检报 1 个 BLOCKER；通道已备好（T70） | 把凭据写进 `~/.pgt-erp-secrets/mail.env`，跑 `deploy/smtp_setup.py`，验通后自动切换 |
+| 企业邮箱（正式） | 已用个人 163 跑通（`smtp.163.com:465`，自检 BLOCKER 0），但个人邮箱有日发送上限、抬头不是公司域名，发客户发票易被判垃圾 | 企业邮开通后只改 `~/.pgt-erp-secrets/mail.env` 的 `SMTP_HOST/USER/FROM/PASSWORD`，重跑 `deploy/smtp_setup.py` |
 | 银企直连 | 已支持 CSV 导入；直连需银行开通 | 换成银行 API 轮询写 `account.bank.statement.line` |
 | 税局数电票 API | 已支持开票池导出；开具需服务商接口 | 接服务商后把返回号码回写 `pgt.cn.invoice` |
 | 单一窗口申报 API | 已支持回执导入；申报仍在单一窗口端 | 开通后改为 API 拉取回执 |
@@ -110,7 +110,9 @@
 | 项 | 值 |
 | --- | --- |
 | Odoo 服务 | `launchctl kickstart -k gui/$(id -u)/local.odoo` |
-| 邮件收件槽 | `local.odoo-smtp`（127.0.0.1:1025），邮件落 `odoo-data/mailbox/` |
+| 发件通道 | `smtp.163.com:465`（ssl_strict），凭据在 `~/.pgt-erp-secrets/mail.env`（600，仓库外） |
+| 换发件商 | 改上面那个文件，重跑 `odoo-venv/bin/python odoo-bin shell -c odoo.conf -d pgt_erp --no-http < deploy/smtp_setup.py` |
+| 本地收件槽 | `local.odoo-smtp`（127.0.0.1:1025），已归档；调试可用 `SMTP_ALLOW_LOCAL=1` |
 | 每日备份 | `local.odoo-backup`（02:30），产物在 `odoo-backups/` |
 | HTTPS 入口 | https://127.0.0.1:8443（自签，`local.odoo-https`） |
 | 期初导入 | 芯片贸易 → 单证与本地化 → 期初数据导入 |

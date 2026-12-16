@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-inherit="web.NavBar.SectionsMenu" t-inherit-mode="extension">
+    <!-- Odoo 19：分段按钮用 t-att-data-menu-xmlid，勿按静态 data-menu-xmlid 匹配 -->
+    <xpath expr="//Dropdown[button]" position="attributes">
+      <attribute name="position">bottom-start</attribute>
+      <attribute name="holdOnHover">true</attribute>
+    </xpath>
+
+    <xpath expr="//DropdownGroup/t[@t-foreach='sections']/t[@t-if='!section.childrenTree.length']" position="replace">
+      <t t-if="pgtSectionUseDirectLink(section)">
+        <DropdownItem
+          class="'o_nav_entry'"
+          onSelected="() => this.onNavBarDropdownItemSelection(pgtSectionNavTarget(section))"
+          t-esc="section.name"
+          attrs="{
+            href: getMenuItemHref(pgtSectionNavTarget(section)),
+            'data-hotkey': hotkey,
+            'data-menu-xmlid': pgtSectionNavTarget(section).xmlid,
+            'data-section': section.id,
+          }"
+        />
+      </t>
+    </xpath>
+    <xpath expr="//DropdownGroup/t[@t-foreach='sections']/t[@t-else=''][Dropdown]" position="attributes">
+      <attribute name="t-if">pgtSectionShowsDropdown(section)</attribute>
+      <attribute name="t-else"></attribute>
+    </xpath>
+  </t>
+
+  <t t-inherit="web.NavBar.SectionsMenu.MoreDropdown" t-inherit-mode="extension">
+    <xpath expr="//Dropdown" position="attributes">
+      <attribute name="position">bottom-start</attribute>
+      <attribute name="holdOnHover">true</attribute>
+    </xpath>
+
+    <xpath expr="//t[@t-foreach='sections']/t[@t-if='!section.childrenTree.length']" position="replace">
+      <t t-if="pgtSectionUseDirectLink(section)">
+        <DropdownItem
+          class="'o_more_dropdown_section'"
+          onSelected="() => this.onNavBarDropdownItemSelection(pgtSectionNavTarget(section))"
+          t-esc="section.name"
+          attrs="{
+            href: getMenuItemHref(pgtSectionNavTarget(section)),
+            'data-menu-xmlid': pgtSectionNavTarget(section).xmlid,
+            'data-section': section.id,
+          }"
+        />
+      </t>
+    </xpath>
+    <xpath expr="//t[@t-foreach='sections']/t[@t-else='']" position="attributes">
+      <attribute name="t-if">pgtSectionShowsDropdown(section)</attribute>
+      <attribute name="t-else"></attribute>
+    </xpath>
+  </t>
+
+</templates>

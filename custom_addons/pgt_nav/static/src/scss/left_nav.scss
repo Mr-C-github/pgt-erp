@@ -1,0 +1,625 @@
+// S0 应用轨 — 色值写死，避免 Odoo SCSS 变量随版本变动导致编译失败。
+// 主色对齐 Community $o-community-color (#71639e)，与顶栏紫带同一色系。
+// 断点：LG 992px（与 web ui_service / Bootstrap md-lg 一致）。更小屏不挂轨，应用切换器交还 Odoo。
+
+$pgt-nav-width: 204px;
+$pgt-nav-collapsed-width: 54px;
+$pgt-odoo-brand: #71639e;
+$pgt-odoo-brand-light: #8b7cb8;
+$pgt-odoo-brand-dark: #5a4f7f;
+
+$pgt-nav-bg: #151821;
+$pgt-nav-bg-head: #1a1d28;
+$pgt-nav-border: rgba(255, 255, 255, 0.06);
+$pgt-nav-sort-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$pgt-nav-text: #e8ecf4;
+$pgt-nav-text-muted: #949bab;
+$pgt-nav-hover: rgba(113, 99, 158, 0.22);
+$pgt-nav-active-bg: $pgt-odoo-brand;
+$pgt-nav-active-text: #ffffff;
+$pgt-nav-rail-pad: 8px;
+$pgt-nav-item-gap: 2px;
+$pgt-nav-width-narrow: 188px;
+
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        --pgt-brand: #{$pgt-odoo-brand};
+        --pgt-brand-light: #{$pgt-odoo-brand-light};
+        --pgt-nav-offset: #{$pgt-nav-width};
+
+        &:has(.pgt_left_nav_collapsed) {
+            --pgt-nav-offset: #{$pgt-nav-collapsed-width};
+        }
+
+        > .o_navbar,
+        > .o_action_manager {
+            margin-left: var(--pgt-nav-offset);
+            transition: margin-left 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .o_navbar_apps_menu,
+        .o_menu_brand {
+            display: none !important;
+        }
+
+        > .o_navbar .o_main_navbar {
+            border-left: 0;
+            box-shadow: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .pgt_left_nav {
+            border-right-color: rgba($pgt-odoo-brand, 0.35);
+        }
+
+        // 左轨与顶栏接缝：避免默认底边留白
+        > .o_navbar {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// 须写在通用 ≥992 规则之后，避免 margin 与轨宽不一致（原先 204 margin + 188 轨宽会出现白条）
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .o_web_client:has(.pgt_left_nav):not(:has(.pgt_left_nav_collapsed)) {
+        --pgt-nav-offset: #{$pgt-nav-width-narrow};
+    }
+}
+
+.o_web_client {
+    &:not(:has(> .o_navbar)) {
+        > .o_action_manager {
+            margin-left: 0;
+        }
+
+        .pgt_left_nav {
+            display: none;
+        }
+    }
+}
+
+.pgt_left_nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1029;
+    display: flex;
+    flex-direction: column;
+    width: var(--pgt-nav-offset, #{$pgt-nav-width});
+    background: $pgt-nav-bg;
+    border-right: 1px solid $pgt-nav-border;
+    box-shadow: none;
+    transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    user-select: none;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+        "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+    &_collapsed {
+        width: var(--pgt-nav-offset, #{$pgt-nav-collapsed-width});
+
+        .pgt_left_nav_label,
+        .pgt_left_nav_section {
+            display: none;
+        }
+
+        .pgt_left_nav_item {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+            margin-right: 0;
+            border-radius: 10px;
+        }
+
+        .pgt_left_nav_active {
+            box-shadow: 0 0 0 2px rgba($pgt-odoo-brand-light, 0.55);
+        }
+
+        .pgt_left_nav_head {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .pgt_left_nav_apps {
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+    }
+
+    &_head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 0 0 auto;
+        height: var(--o-navbar-height, 46px);
+        min-width: 0;
+        padding: 0 0.75rem 0 0.625rem;
+        background: linear-gradient(180deg, $pgt-nav-bg-head 0%, $pgt-nav-bg 100%);
+        border-bottom: 1px solid $pgt-nav-border;
+        box-shadow: 0 1px 0 rgba($pgt-odoo-brand, 0.12);
+    }
+
+    &_toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: $pgt-nav-text-muted;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background: $pgt-nav-hover;
+            color: $pgt-nav-text;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pgt-odoo-brand-light;
+            outline-offset: 1px;
+        }
+    }
+
+    &_title {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: $pgt-nav-text;
+        white-space: nowrap;
+    }
+
+    &_section {
+        flex: 0 0 auto;
+        padding: 0.625rem 0.75rem 0.25rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: $pgt-nav-text-muted;
+
+        &_inline {
+            margin: 0.35rem 0 0;
+            padding: 0.5rem 0.65rem 0.15rem;
+            list-style: none;
+        }
+    }
+
+    &_list {
+        margin: 0;
+        padding: $pgt-nav-rail-pad;
+        list-style: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+    }
+
+    &_apps {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-top: 0;
+
+        &.pgt_left_nav_sorting .pgt_left_nav_app_draggable:not(.o_dragged) {
+            opacity: 0.88;
+        }
+
+        &.pgt_left_nav_sort_settled .pgt_left_nav_app_draggable {
+            animation: pgt-left-nav-sort-settle 0.38s $pgt-nav-sort-ease both;
+        }
+    }
+
+    &_item {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-height: 44px;
+        padding: 0.35rem 0.65rem 0.35rem 0.55rem;
+        margin: 0 4px $pgt-nav-item-gap 0;
+        border-radius: 0 9px 9px 0;
+        color: $pgt-nav-text-muted;
+        font-size: 0.8125rem;
+        line-height: 1.3;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s $pgt-nav-sort-ease, color 0.2s $pgt-nav-sort-ease,
+            box-shadow 0.25s $pgt-nav-sort-ease, opacity 0.22s $pgt-nav-sort-ease,
+            transform 0.28s $pgt-nav-sort-ease;
+
+        &:hover:not(.pgt_left_nav_active) {
+            background: $pgt-nav-hover;
+            color: $pgt-nav-text;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pgt-odoo-brand-light;
+            outline-offset: -2px;
+        }
+    }
+
+    &_active,
+    &_active:hover {
+        background: linear-gradient(90deg, $pgt-odoo-brand-dark 0%, $pgt-nav-active-bg 55%);
+        color: $pgt-nav-active-text;
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.28);
+    }
+
+    &_pending {
+        opacity: 0.65;
+        pointer-events: none;
+    }
+
+    &_item[aria-disabled="true"] {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    &_sort_placeholder {
+        visibility: visible !important;
+        margin: 0 4px $pgt-nav-item-gap 0 !important;
+        border: 1px dashed rgba(196, 184, 232, 0.42) !important;
+        border-radius: 0 9px 9px 0 !important;
+        background: rgba(196, 184, 232, 0.1) !important;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
+        opacity: 1 !important;
+        transition: height 0.26s $pgt-nav-sort-ease, width 0.26s $pgt-nav-sort-ease,
+            opacity 0.2s ease;
+    }
+
+    &_sort_following.o_dragged,
+    &_item.o_dragged {
+        z-index: 5;
+        opacity: 0.96;
+        transform: scale(1.02) translateZ(0);
+        border-radius: 0 9px 9px 0;
+        background: linear-gradient(
+            90deg,
+            rgba($pgt-odoo-brand-dark, 0.92) 0%,
+            rgba($pgt-nav-active-bg, 0.95) 55%
+        ) !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 2px 10px rgba(113, 99, 158, 0.28) !important;
+        transition: box-shadow 0.28s $pgt-nav-sort-ease, opacity 0.2s ease,
+            transform 0.28s $pgt-nav-sort-ease !important;
+        will-change: transform, box-shadow;
+        pointer-events: none;
+    }
+
+    &_app_draggable {
+        cursor: default;
+    }
+
+    &_drag_handle {
+        flex: 0 0 auto;
+        margin-left: auto;
+        padding: 0.2rem 0.15rem;
+        opacity: 0;
+        color: rgba(255, 255, 255, 0.35);
+        font-size: 0.65rem;
+        cursor: grab;
+        touch-action: none;
+        transition: opacity 0.22s $pgt-nav-sort-ease, color 0.22s $pgt-nav-sort-ease;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    &_item:hover &_drag_handle,
+    &_item:focus-within &_drag_handle {
+        opacity: 1;
+    }
+
+    &_item:hover &_drag_handle:hover {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    &_search_wrap {
+        flex: 0 0 auto;
+        padding: 0.35rem 0.5rem 0.25rem;
+    }
+
+    &_search {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 36px;
+        padding: 0.35rem 0.55rem;
+        border: 1px solid $pgt-nav-border;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: $pgt-nav-text;
+        font-size: 0.8125rem;
+
+        &::placeholder {
+            color: $pgt-nav-text-muted;
+        }
+
+        &:focus {
+            outline: 2px solid $pgt-odoo-brand-light;
+            outline-offset: 0;
+            border-color: rgba($pgt-odoo-brand-light, 0.55);
+        }
+    }
+
+    &_empty {
+        margin: 0.5rem 0.75rem;
+        color: $pgt-nav-text-muted;
+        font-size: 0.75rem;
+    }
+
+    &_footer {
+        flex: 0 0 auto;
+        margin: auto 0 0;
+        padding: 0.5rem 0.75rem 0.75rem;
+        border-top: 1px solid $pgt-nav-border;
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+
+    &_footer_link {
+        color: $pgt-nav-text-muted;
+        text-decoration: none;
+
+        &:hover {
+            color: $pgt-nav-text;
+            text-decoration: underline;
+        }
+    }
+
+    &_progress_slow::after {
+        animation-duration: 1.4s;
+    }
+
+    &_icon {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        padding: 2px;
+        object-fit: contain;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    &_initial {
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        background: rgba(113, 99, 158, 0.35);
+        color: $pgt-nav-text;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    &_active &_icon {
+        background: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    &_active &_initial {
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+    }
+
+    &_label {
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &_menu_block {
+        margin: 0.4rem 6px 0.35rem 4px;
+        padding: 0;
+        list-style: none;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    &_menu_group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.55rem 0.35rem 0.5rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: $pgt-nav-text;
+    }
+
+    &_menu_group_icon {
+        flex: 0 0 auto;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        object-fit: contain;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    &_menu_group_label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &_menu_branch {
+        margin: 0;
+        padding: 0 0 0.35rem 0.65rem;
+        list-style: none;
+        border-left: 2px solid rgba($pgt-odoo-brand-light, 0.35);
+        margin-left: 1.15rem;
+    }
+
+    &_menu_hit {
+        align-items: flex-start;
+        min-height: 34px;
+        margin: 0 0.35rem 0.1rem 0.15rem;
+        padding: 0.3rem 0.45rem 0.3rem 0.55rem;
+        white-space: normal;
+        border-radius: 7px;
+        border-left: 0;
+        box-shadow: none;
+
+        &_solo {
+            min-height: 32px;
+        }
+    }
+
+    &_menu_depth_2,
+    &_menu_depth_3,
+    &_menu_depth_4 {
+        padding-left: 0.7rem;
+    }
+
+    &_menu_text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 0.08rem;
+        min-width: 0;
+    }
+
+    &_menu_title_line {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        line-height: 1.35;
+    }
+
+    &_menu_crumb {
+        font-weight: 500;
+        color: rgba($pgt-nav-text-muted, 0.92);
+    }
+
+    &_menu_title {
+        font-weight: 600;
+        color: $pgt-nav-text;
+    }
+
+    &_menu_hit:hover &_menu_title,
+    &_menu_hit:focus-visible &_menu_title {
+        color: #fff;
+    }
+
+    &_menu_meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.625rem;
+        line-height: 1.2;
+        letter-spacing: 0.02em;
+        color: rgba($pgt-nav-text-muted, 0.82);
+        white-space: nowrap;
+    }
+
+    &_menu_hit:hover &_menu_meta,
+    &_menu_hit:focus-visible &_menu_meta {
+        color: rgba($pgt-nav-text, 0.75);
+    }
+
+    &_menu_hit:hover,
+    &_menu_hit:focus-visible {
+        background: $pgt-nav-hover;
+    }
+
+    &_active &_label {
+        color: $pgt-nav-active-text;
+    }
+
+    &_progress {
+        flex: 0 0 auto;
+        height: 2px;
+        margin: 0;
+        overflow: hidden;
+        background: rgba($pgt-odoo-brand, 0.25);
+
+        &::after {
+            content: "";
+            display: block;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, $pgt-odoo-brand-light, transparent);
+            animation: pgt_left_nav_progress 0.9s ease-in-out infinite;
+        }
+    }
+}
+
+@keyframes pgt_left_nav_progress {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(350%);
+    }
+}
+
+@keyframes pgt-left-nav-sort-settle {
+    0% {
+        transform: translateZ(0) scale(0.994);
+    }
+    100% {
+        transform: translateZ(0) scale(1);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .pgt_left_nav {
+        display: none;
+    }
+
+    .o_web_client {
+        > .o_navbar,
+        > .o_action_manager {
+            margin-left: 0 !important;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pgt_left_nav,
+    .o_web_client:has(.pgt_left_nav) > .o_navbar,
+    .o_web_client:has(.pgt_left_nav) > .o_action_manager {
+        transition: none !important;
+    }
+
+    .pgt_left_nav_progress::after {
+        animation: none;
+        width: 100%;
+        opacity: 0.45;
+    }
+
+    .pgt_left_nav_apps.pgt_left_nav_sort_settled .pgt_left_nav_app_draggable {
+        animation: none;
+    }
+
+    .pgt_left_nav_item {
+        transition: background-color 0.01s linear, color 0.01s linear, opacity 0.01s linear !important;
+    }
+
+    .pgt_left_nav_sort_following.o_dragged,
+    .pgt_left_nav_item.o_dragged {
+        transform: none !important;
+        transition: none !important;
+    }
+}

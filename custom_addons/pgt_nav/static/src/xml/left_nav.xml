@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="pgt_nav.LeftNav">
+    <nav
+      t-if="showRail"
+      class="pgt_left_nav d-print-none"
+      t-att-class="{ pgt_left_nav_collapsed: state.collapsed }"
+      aria-label="应用菜单">
+      <div class="pgt_left_nav_head">
+        <button
+          type="button"
+          class="pgt_left_nav_toggle"
+          t-att-aria-expanded="!state.collapsed"
+          t-att-aria-controls="'pgt_left_nav_app_list'"
+          t-att-aria-label="state.collapsed ? '展开应用侧栏' : '收起应用侧栏'"
+          data-tooltip="收起或展开应用侧栏（Ctrl+B）"
+          data-tooltip-position="right"
+          t-on-click.stop="toggleCollapsed">
+          <i t-att-class="state.collapsed ? 'fa fa-angle-double-right' : 'fa fa-angle-double-left'" aria-hidden="true"/>
+        </button>
+        <span class="pgt_left_nav_title" t-if="!state.collapsed">碰个头</span>
+      </div>
+
+      <div
+        class="pgt_left_nav_live visually-hidden"
+        aria-live="polite"
+        aria-atomic="true"
+        t-ref="live"
+        t-esc="state.liveMessage"/>
+
+      <div
+        t-if="state.switchingId"
+        class="pgt_left_nav_progress"
+        t-att-class="{ pgt_left_nav_progress_slow: state.switchSlow }"
+        role="progressbar"
+        t-att-aria-label="state.switchSlow ? '仍在切换应用' : '正在切换应用'"/>
+
+      <div t-if="showAppSearch" class="pgt_left_nav_search_wrap">
+        <input
+          type="search"
+          class="pgt_left_nav_search"
+          placeholder="搜索应用或功能"
+          autocomplete="off"
+          t-ref="searchInput"
+          t-att-value="state.appFilter"
+          t-on-input="(ev) => state.appFilter = ev.target.value"
+          t-on-keydown="onSearchKeydown"
+          aria-label="搜索应用或功能"/>
+      </div>
+
+      <div t-if="!state.collapsed and hasSearchQuery and filteredApps.length" class="pgt_left_nav_section">应用</div>
+
+      <ul
+        t-if="filteredApps.length or filteredMenuHits.length"
+        id="pgt_left_nav_app_list"
+        class="pgt_left_nav_list pgt_left_nav_apps"
+        role="menu"
+        t-att-class="{
+          pgt_left_nav_sorting: state.appListDragging,
+          pgt_left_nav_sort_settled: state.sortSettlePulse,
+        }"
+        t-att-aria-label="hasSearchQuery ? '搜索结果' : '应用'"
+        t-ref="appList"
+        t-on-keydown="onListKeydown">
+        <t t-foreach="filteredApps" t-as="app" t-key="'app-' + app.id">
+          <li
+            role="menuitem"
+            tabindex="0"
+            class="pgt_left_nav_item"
+            t-att-class="{
+              pgt_left_nav_active: isActiveApp(app),
+              pgt_left_nav_pending: state.switchingId === app.id,
+              pgt_left_nav_app_draggable: appSortEnabled,
+            }"
+            t-att-data-app-id="app.id"
+            t-att-data-tooltip="state.collapsed ? app.name : undefined"
+            data-tooltip-position="right"
+            t-att-aria-label="app.name"
+            t-att-aria-current="isActiveApp(app) ? 'page' : false"
+            t-att-aria-busy="state.switchingId === app.id ? 'true' : false"
+            t-att-aria-disabled="state.switchingId and state.switchingId !== app.id ? 'true' : false"
+            t-on-click="() => this.onAppClick(app)"
+            t-on-keydown="(ev) => this.onAppKeydown(app, ev)">
+            <img
+              t-if="app.webIconData"
+              class="pgt_left_nav_icon"
+              t-att-src="app.webIconData"
+              t-att-alt="app.name"/>
+            <span t-else="" class="pgt_left_nav_icon pgt_left_nav_initial" t-esc="getInitial(app)"/>
+            <span class="pgt_left_nav_label" t-if="!state.collapsed" t-esc="app.name"/>
+            <span
+              t-if="appSortEnabled"
+              class="pgt_left_nav_drag_handle oi oi-draggable"
+              role="presentation"
+              aria-hidden="true"
+              title="拖动调整顺序"
+              t-on-click.stop=""/>
+          </li>
+        </t>
+        <li
+          t-if="hasSearchQuery and filteredMenuHits.length"
+          class="pgt_left_nav_section pgt_left_nav_section_inline"
+          role="presentation">功能</li>
+        <t t-foreach="filteredMenuHitGroups" t-as="group" t-key="'grp-' + group.app.id">
+          <li class="pgt_left_nav_menu_block" role="presentation" t-if="!state.collapsed">
+            <div class="pgt_left_nav_menu_group">
+              <img
+                t-if="group.app.webIconData"
+                class="pgt_left_nav_menu_group_icon"
+                t-att-src="group.app.webIconData"
+                alt=""/>
+              <span t-else="" class="pgt_left_nav_menu_group_icon pgt_left_nav_initial" t-esc="getInitial(group.app)"/>
+              <span class="pgt_left_nav_menu_group_label" t-esc="group.app.name"/>
+            </div>
+            <ul class="pgt_left_nav_menu_branch" role="group" t-att-aria-label="group.app.name">
+              <t t-foreach="group.hits" t-as="hit" t-key="'menu-' + hit.item.id">
+                <li
+                  role="menuitem"
+                  tabindex="0"
+                  class="pgt_left_nav_item pgt_left_nav_menu_hit"
+                  t-att-class="{
+                    pgt_left_nav_pending: state.switchingId === hit.item.id,
+                    pgt_left_nav_menu_hit_solo: !menuHitSecondary(hit),
+                    ['pgt_left_nav_menu_depth_' + menuHitDepthLevel(hit)]: true,
+                  }"
+                  t-att-data-tooltip="state.collapsed ? menuHitPrimary(hit) : undefined"
+                  data-tooltip-position="right"
+                  t-att-aria-label="menuHitPrimary(hit) + (menuHitSecondary(hit) ? '，' + menuHitSecondary(hit) : '')"
+                  t-att-aria-busy="state.switchingId === hit.item.id ? 'true' : false"
+                  t-att-aria-disabled="state.switchingId and state.switchingId !== hit.item.id ? 'true' : false"
+                  t-on-click="() => this.onMenuHitClick(hit)"
+                  t-on-keydown="(ev) => this.onMenuHitKeydown(hit, ev)">
+                  <span class="pgt_left_nav_menu_text">
+                    <span class="pgt_left_nav_label pgt_left_nav_menu_title_line">
+                      <t t-set="primaryLine" t-value="menuHitPrimaryLine(hit)"/>
+                      <span t-if="primaryLine.crumb" class="pgt_left_nav_menu_crumb" t-esc="primaryLine.crumb + ' › '"/>
+                      <span class="pgt_left_nav_menu_title" t-esc="primaryLine.title"/>
+                    </span>
+                    <span
+                      t-if="menuHitSecondary(hit)"
+                      class="pgt_left_nav_menu_meta"
+                      t-esc="menuHitSecondary(hit)"/>
+                  </span>
+                </li>
+              </t>
+            </ul>
+          </li>
+        </t>
+      </ul>
+      <p t-elif="showSearchEmpty" class="pgt_left_nav_empty">无匹配应用或功能</p>
+
+      <footer class="pgt_left_nav_footer" t-if="!state.collapsed and showAppManager">
+        <a
+          href="#"
+          class="pgt_left_nav_footer_link"
+          data-tooltip="安装与管理应用（仅管理员）"
+          data-tooltip-position="right"
+          t-on-click.prevent="onOpenAppManager">
+          应用管理
+        </a>
+      </footer>
+    </nav>
+  </t>
+
+</templates>

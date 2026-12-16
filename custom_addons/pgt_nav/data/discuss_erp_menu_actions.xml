@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Discuss「配置」下的通知 / 语音与视频：mail 模块默认 target=new + 中等对话框，
+        在左栏点会像弹窗。ERP 侧栏习惯整页承载，改为 current 走主内容区。
+        预设回复、角色本来就是 act_window 整页，无需改。
+    -->
+    <record id="mail.discuss_notification_settings_action" model="ir.actions.client">
+        <field name="target">current</field>
+        <field name="context">{}</field>
+    </record>
+    <record id="mail.discuss_call_settings_action" model="ir.actions.client">
+        <field name="target">current</field>
+        <field name="context">{}</field>
+    </record>
+</odoo>

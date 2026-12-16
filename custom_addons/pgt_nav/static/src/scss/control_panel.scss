@@ -1,0 +1,59 @@
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        .o_control_panel.pgt_cp_dedup_title {
+            .o_breadcrumb .o_last_breadcrumb_item.active > span.min-w-0.text-truncate {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
+
+            .o_breadcrumb .o_last_breadcrumb_item.fs-4 {
+                min-height: 0;
+                font-size: inherit;
+            }
+
+            .o_control_panel_breadcrumbs {
+                align-items: center;
+            }
+
+            .o_control_panel_main_buttons {
+                margin-right: 0.25rem;
+            }
+
+            .o_control_panel_actions {
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+        }
+
+        .o_control_panel.pgt_cp_dedup_trail {
+            ol.breadcrumb .breadcrumb-item:last-child a {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+            }
+
+            .o_last_breadcrumb_item.active > span.min-w-0.text-truncate {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+            }
+        }
+    }
+}
+
+@media print {
+    .o_web_client:has(.pgt_left_nav) .o_main_navbar .o_menu_sections {
+        display: none !important;
+    }
+}

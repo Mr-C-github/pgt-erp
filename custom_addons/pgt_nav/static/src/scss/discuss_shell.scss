@@ -1,0 +1,23 @@
+// Discuss S2–S4：不改 OWL，只调壳层让位后的密度与接缝（≥992 且启用 S0）
+
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        .o-mail-Discuss {
+            border-radius: 0;
+        }
+
+        .o-mail-DiscussSidebar {
+            border-right: 1px solid rgba(0, 0, 0, 0.06);
+            min-width: 0;
+        }
+
+        .o-mail-DiscussContent {
+            border-right: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .o-mail-MemberList {
+            max-width: unquote("min(320px, 28vw)");
+            min-width: 0;
+        }
+    }
+}

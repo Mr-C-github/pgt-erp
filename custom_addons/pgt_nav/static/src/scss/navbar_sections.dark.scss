@@ -1,0 +1,78 @@
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        .o_main_navbar .o_menu_sections {
+            .o_nav_entry.pgt_section_active,
+            button.o-dropdown.dropdown-toggle.pgt_section_active,
+            button.o-dropdown.dropdown-toggle.show.pgt_section_active,
+            .o_menu_sections_more button.pgt_section_in_more {
+                background: #3d364f !important;
+            }
+        }
+
+        .o-dropdown--menu.dropdown-menu:not(:has(.dropdown-header.dropdown-menu_group)) {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: #1e2228;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+            .dropdown-item {
+                color: #e5e7eb;
+
+                &:hover,
+                &.focus {
+                    background-color: rgba(255, 255, 255, 0.06);
+                    color: #ffffff;
+                }
+
+                &.pgt_menu_current {
+                    color: #ffffff;
+                    background-color: #4a4066;
+                    border: 0;
+                    box-shadow: none;
+
+                    &:hover,
+                    &.focus {
+                        color: #ffffff;
+                        background-color: #4a4066;
+                    }
+                }
+            }
+        }
+
+        .o-dropdown--menu.dropdown-menu:has(.dropdown-header.dropdown-menu_group) {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: #1e2228;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+            .dropdown-header.dropdown-menu_group {
+                color: #9ca3af;
+
+                &:not(:first-child) {
+                    border-top-color: rgba(255, 255, 255, 0.08);
+                }
+            }
+
+            .dropdown-item {
+                color: #e5e7eb;
+
+                &:hover,
+                &.focus {
+                    background-color: rgba(255, 255, 255, 0.06);
+                    color: #ffffff;
+                }
+
+                &.pgt_menu_current {
+                    color: #ffffff;
+                    background-color: #4a4066;
+                    border: 0;
+                    box-shadow: none;
+
+                    &:hover,
+                    &.focus {
+                        color: #ffffff;
+                        background-color: #4a4066;
+                    }
+                }
+            }
+        }
+    }
+}

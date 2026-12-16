@@ -47,4 +47,21 @@
         <value eval="{'group_ids': [(6, 0, [ref('base.group_system')])]}"/>
     </function>
 
+    <!--
+        2026-12-03 追加：一级应用裁剪，13 个降到 10 个（业务账号实际看到 8 个）。
+        这三个对芯片外贸业务没有入口价值：
+            讨论(mail.menu_root_discuss)、仪表板(spreadsheet_dashboard 根菜单)、
+            行业功能(pgt_industry 根菜单)
+        处理方式是「限管理员」而不是 active=False：管理员仍需进出，且随时可放回。
+        「设置」(base.menu_administration) 与「应用」原本就只给 base.group_system。
+
+        具体实现在 models/menu_trim.py：本模块不依赖 mail / spreadsheet_dashboard /
+        pgt_industry，全新库安装顺序不确定，XML 里直接 ref() 会因 "External ID not found"
+        中断整批安装；方法内用 raise_if_not_found=False 取记录，取不到即跳过。
+
+        同一方法内还处理第二批：销售 / 芯片贸易 / 费用 三个根菜单原本不带任何组，
+        等于对 portal（外部客户）也可见，统一限到 base.group_user（内部员工）。
+    -->
+    <function model="pgt.menu.trim" name="apply_menu_trim"/>
+
 </odoo>

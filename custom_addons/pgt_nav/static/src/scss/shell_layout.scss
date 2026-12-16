@@ -1,0 +1,32 @@
+// 协动：S0 让位后 S3 主区 / Discuss / CP 布局稳定
+
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        > .o_action_manager {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .o_action_manager .o_content {
+            min-width: 0;
+        }
+
+        .o_control_panel {
+            min-width: 0;
+        }
+
+        .o_control_panel .o_embedded_actions {
+            margin-top: 0;
+        }
+
+        .o-mail-Discuss,
+        .o-mail-DiscussContent {
+            min-width: 0;
+        }
+
+        .o_kanban_view,
+        .o_list_view {
+            min-width: 0;
+        }
+    }
+}

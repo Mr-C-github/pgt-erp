@@ -1,0 +1,215 @@
+// S1 顶栏：当前路由分段为深紫纯色块；其余交互尽量不打断 Odoo 默认 hover。
+
+// 比顶栏底 #71639e 再深一档（对齐 left_nav $pgt-odoo-brand-dark 并略加深）
+$pgt-section-selected-bg: #4a4066;
+$pgt-section-entry-pad-x: 1.35rem;
+$pgt-dropdown-radius: 8px;
+$pgt-dropdown-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+$pgt-dropdown-border: rgba(0, 0, 0, 0.06);
+$pgt-dropdown-group: #6b7280;
+$pgt-dropdown-hover: #f3f4f6;
+$pgt-dropdown-current-bg: #ebe8f4;
+$pgt-dropdown-current-text: #4a4066;
+
+@mixin pgt-section-selected-fill {
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: var(--o-navbar-height, 46px) !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: $pgt-section-selected-bg !important;
+    background-clip: padding-box !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+@mixin pgt-nav-dropdown-panel {
+    min-width: 200px;
+    max-width: unquote("min(360px, 92vw)");
+    max-height: unquote("min(70vh, 480px)");
+    margin-top: 0;
+    padding: 6px 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid $pgt-dropdown-border;
+    border-radius: $pgt-dropdown-radius;
+    box-shadow: $pgt-dropdown-shadow;
+    scrollbar-width: thin;
+}
+
+@mixin pgt-nav-dropdown-item {
+    min-height: 40px;
+    padding: 10px 16px;
+    color: #374151;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    border-radius: 0;
+
+    &:hover,
+    &.focus {
+        background-color: $pgt-dropdown-hover;
+        color: #111827;
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(113, 99, 158, 0.45);
+        outline-offset: -2px;
+    }
+}
+
+@mixin pgt-nav-dropdown-item-current {
+    margin: 2px 0;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 0;
+    font-weight: 600;
+    color: $pgt-dropdown-current-text;
+    background-color: $pgt-dropdown-current-bg;
+    box-shadow: none;
+
+    &.focus,
+    &:hover {
+        color: $pgt-dropdown-current-text;
+        background-color: $pgt-dropdown-current-bg;
+    }
+}
+
+@media (min-width: 992px) {
+    .o_web_client:has(.pgt_left_nav) {
+        .o_main_navbar {
+            flex-wrap: nowrap;
+
+            .o_menu_systray {
+                margin-left: auto;
+            }
+        }
+
+        .o_main_navbar .o_menu_sections {
+            flex: 0 1 auto !important;
+            width: auto !important;
+            max-width: 100%;
+            gap: 0;
+            padding-left: 0;
+            align-items: stretch;
+            --NavBar-entry-margin-left: 0;
+            --NavBar-entry-margin-right: 0;
+            --NavBar-entry-padding-left: #{$pgt-section-entry-pad-x};
+            --NavBar-entry-padding-right: #{$pgt-section-entry-pad-x};
+
+            > .o-dropdown {
+                display: flex;
+                align-self: stretch;
+                margin: 0;
+            }
+
+            .o_nav_entry,
+            button.o-dropdown.dropdown-toggle {
+                align-self: stretch;
+                margin: 0 !important;
+                border: 0 !important;
+                border-radius: 0;
+
+                &.pgt_menu_current {
+                    @include pgt-section-selected-fill;
+                }
+
+                &:focus:not(:focus-visible) {
+                    background: transparent !important;
+                    border-color: transparent !important;
+                    box-shadow: none !important;
+                    outline: none !important;
+                }
+
+                &.show:not(.pgt_section_active) {
+                    background: transparent !important;
+                    border-color: transparent !important;
+                    box-shadow: none !important;
+                    outline: none !important;
+                }
+
+                &.pgt_section_active,
+                &.show.pgt_section_active {
+                    @include pgt-section-selected-fill;
+                }
+            }
+
+            .o-dropdown:has(.pgt_section_active) {
+                background: $pgt-section-selected-bg;
+
+                .dropdown-toggle {
+                    width: 100%;
+                    flex: 1 1 auto;
+                }
+            }
+
+            .o_menu_sections_more {
+                display: flex;
+                align-self: stretch;
+                margin: 0;
+            }
+
+            .o_menu_sections_more button.pgt_section_in_more {
+                @include pgt-section-selected-fill;
+            }
+        }
+
+        .o-dropdown--menu.dropdown-menu:not(:has(.dropdown-header.dropdown-menu_group)) {
+            @include pgt-nav-dropdown-panel;
+
+            .dropdown-item {
+                @include pgt-nav-dropdown-item;
+
+                &.pgt_menu_current {
+                    @include pgt-nav-dropdown-item-current;
+                }
+            }
+        }
+
+        .o-dropdown--menu.dropdown-menu:has(.dropdown-header.dropdown-menu_group) {
+            @include pgt-nav-dropdown-panel;
+            min-width: 240px;
+            max-height: unquote("min(70vh, 520px)");
+
+            .dropdown-header.dropdown-menu_group {
+                margin: 10px 0 4px;
+                padding: 4px 16px 2px;
+                border: 0;
+                background: transparent;
+                color: $pgt-dropdown-group;
+                font-size: 0.6875rem;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+
+            .dropdown-header.dropdown-menu_group:first-child {
+                margin-top: 4px;
+            }
+
+            .dropdown-header.dropdown-menu_group:not(:first-child) {
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid #eef0f3;
+            }
+
+            .dropdown-item {
+                @include pgt-nav-dropdown-item;
+            }
+
+            .o_dropdown_menu_group_entry.dropdown-item {
+                padding-left: 24px;
+            }
+
+            .dropdown-item.pgt_menu_current {
+                @include pgt-nav-dropdown-item-current;
+            }
+
+            .o_dropdown_menu_group_entry.dropdown-item.pgt_menu_current {
+                padding-left: 24px;
+            }
+        }
+    }
+}

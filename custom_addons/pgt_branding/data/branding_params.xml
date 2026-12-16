@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_product_title" model="ir.config_parameter">
+        <field name="key">pgt.product_title</field>
+        <field name="value">碰个头贸易 ERP</field>
+    </record>
+    <record id="param_open_source_notice" model="ir.config_parameter">
+        <field name="key">pgt.open_source_notice</field>
+        <field name="value">基于 Odoo Community Edition 构建 · 含 LGPL-3 开源组件</field>
+    </record>
+</odoo>

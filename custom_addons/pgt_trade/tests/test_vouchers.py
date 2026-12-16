@@ -18,7 +18,7 @@ class TestExportVouchers(TransactionCase):
         cls.approver = cls.env["res.users"].create({
             "name": "凭证复核员", "login": "voucher_approver",
             "group_ids": [(6, 0, [cls.env.ref("base.group_user").id,
-                                  cls.env.ref("pgt_ext.group_approver").id])],
+                                  cls.env.ref("pgt_trade.group_approver").id])],
         })
         cls.customer = cls.env["res.partner"].create({"name": "凭证客户"})
         cls.env["pgt.tax.rate"].create({

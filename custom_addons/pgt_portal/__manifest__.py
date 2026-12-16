@@ -1,7 +1,7 @@
 {
     'name': '芯片贸易 · 客户门户',
     'author': 'PengGeTou',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website',
     'summary': '客户自助查报关单 · 下载 PDF · 查看发票',
     'description': """
@@ -18,6 +18,7 @@
         'security/portal_security.xml',
         'security/ir.model.access.csv',
         'views/portal_templates.xml',
+        'views/declaration_portal_actions.xml',
     ],
     'installable': True,
     'application': False,

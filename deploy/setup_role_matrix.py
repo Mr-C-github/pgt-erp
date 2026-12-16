@@ -19,7 +19,7 @@ REMOVE = {
 REQUIRE = {
     "pgt": ["account.group_account_manager", "stock.group_stock_manager",
             "pgt_trade.group_trade_manager"],
-    "finance": ["pgt_ext.group_approver", "account.group_account_invoice"],
+    "finance": ["pgt_trade.group_approver", "account.group_account_invoice"],
     "trade": ["pgt_trade.group_declaration_user"],
     "warehouse": ["stock.group_stock_user"],
 }
@@ -28,7 +28,7 @@ REQUIRE = {
 FORBID = {
     "finance": ["pgt_trade.group_declaration_user", "pgt_trade.group_trade_manager"],
     "warehouse": ["pgt_trade.group_declaration_user", "pgt_trade.group_trade_manager"],
-    "trade": ["pgt_ext.group_approver"],
+    "trade": ["pgt_trade.group_approver"],
 }
 
 

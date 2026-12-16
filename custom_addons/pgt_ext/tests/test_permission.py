@@ -12,7 +12,7 @@ class TestPermissionNegative(TransactionCase):
         cls.approver = cls.env["res.users"].create({
             "name": "复核员", "login": "neg_approver",
             "group_ids": [(6, 0, [cls.env.ref("base.group_user").id,
-                                  cls.env.ref("pgt_ext.group_approver").id])],
+                                  cls.env.ref("pgt_trade.group_approver").id])],
         })
         cls.sales = cls.env["res.users"].create({
             "name": "业务员", "login": "neg_sales",

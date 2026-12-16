@@ -19,3 +19,11 @@ admin_passwd = <your-master-password>
 ; 日志
 logfile = /path/to/Documents/odoo-data/odoo.log
 log_level = info
+
+; --- 生产 / 商用（见 deploy/COMMERCIAL_READINESS.md）---
+; db_name = pgt_erp
+; dbfilter = ^pgt_erp$
+; list_db = False
+; proxy_mode = True
+; workers = 2
+; COMMERCIAL=1 python3 deploy/production-check.py

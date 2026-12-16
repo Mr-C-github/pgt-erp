@@ -9,11 +9,11 @@
                 <button name="action_submit" type="object" string="提交复核" class="btn-primary"
                         invisible="approval_state != 'draft'"/>
                 <button name="action_approve" type="object" string="复核通过" class="btn-primary"
-                        groups="pgt_ext.group_approver" invisible="approval_state != 'submitted'"/>
-                <button name="action_reject" type="object" string="退回" groups="pgt_ext.group_approver"
+                        groups="pgt_trade.group_approver" invisible="approval_state != 'submitted'"/>
+                <button name="action_reject" type="object" string="退回" groups="pgt_trade.group_approver"
                         invisible="approval_state != 'submitted'"/>
                 <button name="action_reset_approval" type="object" string="撤销复核"
-                        groups="pgt_ext.group_approver" invisible="approval_state == 'draft'"/>
+                        groups="pgt_trade.group_approver" invisible="approval_state == 'draft'"/>
             </xpath>
             <xpath expr="//sheet/group[1]" position="after">
                 <group string="财务复核">

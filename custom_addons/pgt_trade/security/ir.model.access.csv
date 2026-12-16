@@ -22,4 +22,4 @@ access_pgt_fx_receipt_system,pgt.fx.receipt system,model_pgt_fx_receipt,base.gro
 access_pgt_tax_refund_system,pgt.tax.refund system,model_pgt_tax_refund,base.group_system,1,1,1,1
 access_pgt_agent_statement_system,pgt.agent.statement system,model_pgt_agent_statement,base.group_system,1,1,1,1
 access_pgt_declaration_import_system,pgt.declaration.import system,model_pgt_declaration_import,base.group_system,1,1,1,1
-access_pgt_export_declaration_approver,pgt.export.declaration approver,model_pgt_export_declaration,pgt_ext.group_approver,1,1,0,0
+access_pgt_export_declaration_approver,pgt.export.declaration approver,model_pgt_export_declaration,pgt_trade.group_approver,1,1,0,0

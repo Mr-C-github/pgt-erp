@@ -3,6 +3,7 @@
 #
 # 与本机 deploy/production-check.py 的分工：
 #   production-check.py  查 Odoo 内部状态（权限组、率表、库范围、审计规则）
+#   COMMERCIAL=1         商用 BLOCKER（见 deploy/COMMERCIAL_READINESS.md）
 #   preflight.sh         查服务器外围（配置权限、nginx、端口暴露、证书、备份）
 #
 # 用法：DOMAIN=erp.example.com ODOO_CONF=/etc/odoo/odoo.conf \

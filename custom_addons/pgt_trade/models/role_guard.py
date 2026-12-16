@@ -25,8 +25,8 @@ class PgtRoleGuard(models.AbstractModel):
     _description = '角色守卫'
 
     PGT_ROLES = {
-        'finance': ('account.group_account_manager', 'pgt_ext.group_approver'),
-        'approver': ('pgt_ext.group_approver',),
+        'finance': ('account.group_account_manager', 'pgt_trade.group_approver'),
+        'approver': ('pgt_trade.group_approver',),
         'stock': ('stock.group_stock_manager',),
         'stock_or_finance': ('stock.group_stock_manager', 'account.group_account_manager'),
         'consolidation': ('account.group_account_manager',),

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pgt_export_declaration_form_portal_share" model="ir.ui.view">
+        <field name="name">pgt.export.declaration.form.portal.share</field>
+        <field name="model">pgt.export.declaration</field>
+        <field name="inherit_id" ref="pgt_trade.view_pgt_export_declaration_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_print_pdf']" position="after">
+                <button name="action_portal_regenerate_access_token" type="object"
+                        string="重置门户分享链接" class="btn-secondary"
+                        groups="base.group_user"
+                        confirm="旧链接将立即失效，确定继续？"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

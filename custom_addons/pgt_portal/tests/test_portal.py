@@ -52,6 +52,11 @@ class TestPortalAccess(TransactionCase):
         b = self.decl_b._portal_ensure_token()
         self.assertNotEqual(a, b, "两张单证不得共用同一个分享 token")
 
+    def test_token_regenerate_invalidates_old(self):
+        old = self.decl_a._portal_ensure_token()
+        self.decl_a.action_portal_regenerate_access_token()
+        self.assertNotEqual(self.decl_a.access_token, old)
+
     def test_portal_values_hide_cost_and_profit(self):
         """门户只暴露客户该看的字段：成本、毛利、发票明细一律不出。"""
         values = self.decl_a._portal_declaration_values()

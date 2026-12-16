@@ -21,7 +21,7 @@ class TestExt(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         # 复核动作现在有 Python 层群组守卫，测试账号必须先拿到复核组
-        cls.env.user.group_ids = [(4, cls.env.ref("pgt_ext.group_approver").id)]
+        cls.env.user.group_ids = [(4, cls.env.ref("pgt_trade.group_approver").id)]
         cls.customer = cls.env["res.partner"].create({"name": "测试客户", "is_company": True})
         cls.env["pgt.tax.rate"].create({
             "code": "8542320090", "name": "集成电路", "rate": 13.0, "date_from": "2026-01-01",

@@ -1,9 +1,19 @@
-from odoo import api, fields, models
+import uuid
+
+from odoo import _, models
+from odoo.exceptions import UserError
 
 
 class PgtExportDeclarationPortal(models.Model):
     _name = 'pgt.export.declaration'
     _inherit = ['pgt.export.declaration', 'portal.mixin']
+
+    def action_portal_regenerate_access_token(self):
+        """作废旧分享链接并生成新 token（泄露后由内部员工执行）。"""
+        for rec in self:
+            if rec.env.user._is_public():
+                raise UserError(_('请登录内部账号后操作。'))
+            rec.sudo().write({'access_token': str(uuid.uuid4())})
 
     def _compute_access_url(self):
         for rec in self:
